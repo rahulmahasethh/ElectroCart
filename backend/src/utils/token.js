@@ -8,16 +8,19 @@ const baseOptions = {
   secure: process.env.NODE_ENV === "production",
 };
 
-export const cookieOptions = {
-  ...baseOptions,
-  maxAge: 24 * 60 * 60 * 1000,
-};
-
 export const clearCookieOptions = baseOptions;
 
-export function signToken(userId, role = "customer") {
+export function getCookieOptions(rememberMe = false) {
+  const days = rememberMe ? 7 : 1;
+  return {
+    ...baseOptions,
+    maxAge: days * 24 * 60 * 60 * 1000,
+  };
+}
+
+export function signToken(userId, role = "customer", rememberMe = false) {
   return jwt.sign({ id: userId, role }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || "1d",
+    expiresIn: rememberMe ? "7d" : process.env.JWT_EXPIRES_IN || "1d",
   });
 }
 

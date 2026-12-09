@@ -9,6 +9,7 @@ const featuredProducts = [
     reviewsCount: 642,
     specs: "16-Core CPU • 64GB RAM • 2TB NVMe SSD",
     badge: "Best Seller",
+    image: "/images/laptop.svg",
   },
   {
     id: 2,
@@ -18,8 +19,9 @@ const featuredProducts = [
     price: 1199,
     rating: 4.8,
     reviewsCount: 418,
-    specs: "6.7\" OLED 120Hz • 256GB • 5G Titanium",
+    specs: '6.7" OLED 120Hz • 256GB • 5G Titanium',
     badge: "Top Rated",
+    image: "/images/smartphone.svg",
   },
   {
     id: 3,
@@ -31,6 +33,7 @@ const featuredProducts = [
     reviewsCount: 510,
     specs: "40h Battery • Lossless USB-C • Adaptive ANC",
     badge: "Audiophile Pick",
+    image: "/images/headphones.svg",
   },
   {
     id: 4,
@@ -41,7 +44,20 @@ const featuredProducts = [
     rating: 4.7,
     reviewsCount: 189,
     specs: "12-in-1 Hub • Dual 4K@120Hz • 100W PD",
-    badge: "In Stock",
+    badge: "Essential",
+    image: "/images/dock.svg",
+  },
+  {
+    id: 5,
+    name: "PulseWatch Ultra S2",
+    category: "Smart Devices",
+    brand: "PulseTech",
+    price: 429,
+    rating: 4.8,
+    reviewsCount: 312,
+    specs: "AMOLED Display • GPS • 72h Battery Life",
+    badge: "New Arrival",
+    image: "/images/smartwatch.svg",
   },
 ];
 

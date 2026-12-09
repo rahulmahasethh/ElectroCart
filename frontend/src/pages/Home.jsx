@@ -1,16 +1,25 @@
+import { useState } from "react";
 import Hero from "../components/landing/Hero";
-import AboutSection from "../components/landing/AboutSection";
-import FeaturesSection from "../components/landing/FeaturesSection";
-import HowItWorks from "../components/landing/HowItWorks";
+import CategoriesSection from "../components/landing/CategoriesSection";
+import ProductsSection from "../components/landing/ProductsSection";
+import WhyChooseSection from "../components/landing/WhyChooseSection";
 import CallToAction from "../components/landing/CallToAction";
 
 export default function Home() {
+  const [selectedCategory, setSelectedCategory] = useState("All");
+
   return (
     <>
       <Hero />
-      <AboutSection />
-      <FeaturesSection />
-      <HowItWorks />
+      <CategoriesSection
+        selectedCategory={selectedCategory}
+        onSelectCategory={setSelectedCategory}
+      />
+      <ProductsSection
+        selectedCategory={selectedCategory}
+        onSelectCategory={setSelectedCategory}
+      />
+      <WhyChooseSection />
       <CallToAction />
     </>
   );

@@ -3,7 +3,7 @@ import { AppError } from "../utils/AppError.js";
 import {
   signToken,
   COOKIE_NAME,
-  cookieOptions,
+  getCookieOptions,
   clearCookieOptions,
 } from "../utils/token.js";
 import { createUser, findByEmail, findById } from "../models/userModel.js";
@@ -28,6 +28,7 @@ export async function register(req, res) {
 
 export async function login(req, res) {
   const email = req.body.email.trim().toLowerCase();
+  const rememberMe = Boolean(req.body.rememberMe);
   const user = await findByEmail(email);
 
   const passwordMatches = user
@@ -38,8 +39,8 @@ export async function login(req, res) {
     throw new AppError("Invalid email or password", 401);
   }
 
-  const token = signToken(user.id, user.role);
-  res.cookie(COOKIE_NAME, token, cookieOptions);
+  const token = signToken(user.id, user.role, rememberMe);
+  res.cookie(COOKIE_NAME, token, getCookieOptions(rememberMe));
 
   res.json({
     message: "Logged in successfully",
@@ -54,7 +55,7 @@ export async function login(req, res) {
   });
 }
 
-export async function me(req, res) {
+export async function getProfile(req, res) {
   const user = await findById(req.userId);
   if (!user) {
     throw new AppError("User no longer exists", 401);

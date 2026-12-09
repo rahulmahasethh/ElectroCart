@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
+  <rect width="320" height="220" rx="16" fill="#EFF6FF"/>
+  <rect x="114" y="22" width="92" height="176" rx="18" fill="#0F172A" stroke="#1E3A8A" stroke-width="3"/>
+  <rect x="122" y="32" width="76" height="156" rx="12" fill="url(#phoneGrad)"/>
+  <rect x="145" y="37" width="30" height="6" rx="3" fill="#0F172A"/>
+  <rect x="134" y="58" width="52" height="36" rx="8" fill="#FFFFFF" fill-opacity="0.2"/>
+  <rect x="134" y="104" width="52" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.85"/>
+  <rect x="134" y="118" width="38" height="6" rx="3" fill="#BFDBFE" fill-opacity="0.8"/>
+  <rect x="134" y="146" width="52" height="22" rx="6" fill="#FFFFFF"/>
+  <defs>
+    <linearGradient id="phoneGrad" x1="122" y1="32" x2="198" y2="188" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1E3A8A"/>
+      <stop offset="1" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+</svg>

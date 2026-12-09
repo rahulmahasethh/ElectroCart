@@ -2,18 +2,21 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Container from "./Container";
 import Button from "../ui/Button";
+import BrandLogo from "../ui/BrandLogo";
 import { useAuth } from "../../hooks/useAuth";
+import { useCart } from "../../hooks/useCart";
 
 const navLinks = [
+  { label: "Home", to: "/" },
+  { label: "Products", href: "/#products" },
+  { label: "Categories", href: "/#categories" },
   { label: "About", href: "/#about" },
-  { label: "Features", href: "/#features" },
-  { label: "How It Works", href: "/#how-it-works" },
-  { label: "Terms", to: "/terms" },
 ];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
+  const { totalCount } = useCart();
   const navigate = useNavigate();
 
   function closeMenu() {
@@ -29,30 +32,8 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
       <Container className="flex h-16 items-center justify-between gap-4">
-        <Link
-          to="/"
-          onClick={closeMenu}
-          className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-slate-900"
-        >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-5 w-5"
-              aria-hidden="true"
-            >
-              <circle cx="9" cy="20" r="1.5" />
-              <circle cx="17" cy="20" r="1.5" />
-              <path d="M3 4h2l2.2 10.5a1.5 1.5 0 0 0 1.47 1.2h8.86a1.5 1.5 0 0 0 1.45-1.12L21 8H7.2" />
-            </svg>
-          </span>
-          <span>
-            Electro<span className="text-brand-600">Cart</span>
-          </span>
+        <Link to="/" onClick={closeMenu} aria-label="ElectroCart Home">
+          <BrandLogo />
         </Link>
 
         <nav className="hidden items-center gap-7 md:flex">
@@ -61,7 +42,7 @@ export default function Navbar() {
               <Link
                 key={link.label}
                 to={link.to}
-                className="text-sm font-medium text-slate-600 transition-colors hover:text-brand-600"
+                className="text-sm font-semibold text-slate-700 transition-colors hover:text-brand-600"
               >
                 {link.label}
               </Link>
@@ -69,7 +50,7 @@ export default function Navbar() {
               <a
                 key={link.label}
                 href={link.href}
-                className="text-sm font-medium text-slate-600 transition-colors hover:text-brand-600"
+                className="text-sm font-semibold text-slate-700 transition-colors hover:text-brand-600"
               >
                 {link.label}
               </a>
@@ -93,24 +74,74 @@ export default function Navbar() {
           ) : (
             <>
               <Button as={Link} to="/login" variant="ghost">
-                Log in
+                Login
               </Button>
               <Button as={Link} to="/register">
-                Get started
+                Register
               </Button>
             </>
           )}
+
+          <a
+            href="/#products"
+            aria-label={`Shopping cart with ${totalCount} items`}
+            className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-navy-900 transition-colors hover:border-brand-300 hover:bg-brand-50"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-5 w-5"
+              aria-hidden="true"
+            >
+              <circle cx="9" cy="20" r="1.5" />
+              <circle cx="17" cy="20" r="1.5" />
+              <path d="M3 4h2l2.2 10.5a1.5 1.5 0 0 0 1.47 1.2h8.86a1.5 1.5 0 0 0 1.45-1.12L21 8H7.2" />
+            </svg>
+            <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-[11px] font-bold text-white">
+              {totalCount}
+            </span>
+          </a>
         </div>
 
-        <button
-          type="button"
-          className="min-h-11 rounded-xl px-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 md:hidden"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          aria-label="Toggle navigation menu"
-        >
-          {open ? "Close" : "Menu"}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <a
+            href="/#products"
+            aria-label={`Shopping cart with ${totalCount} items`}
+            className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-navy-900"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-5 w-5"
+              aria-hidden="true"
+            >
+              <circle cx="9" cy="20" r="1.5" />
+              <circle cx="17" cy="20" r="1.5" />
+              <path d="M3 4h2l2.2 10.5a1.5 1.5 0 0 0 1.47 1.2h8.86a1.5 1.5 0 0 0 1.45-1.12L21 8H7.2" />
+            </svg>
+            <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-[11px] font-bold text-white">
+              {totalCount}
+            </span>
+          </a>
+
+          <button
+            type="button"
+            className="min-h-10 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-label="Toggle navigation menu"
+          >
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
       </Container>
 
       {open && (
@@ -122,7 +153,7 @@ export default function Navbar() {
                   key={link.label}
                   to={link.to}
                   onClick={closeMenu}
-                  className="rounded-xl px-3 py-2.5 text-base font-medium text-slate-700 hover:bg-slate-100"
+                  className="rounded-xl px-3 py-2.5 text-base font-medium text-slate-700 hover:bg-brand-50"
                 >
                   {link.label}
                 </Link>
@@ -131,7 +162,7 @@ export default function Navbar() {
                   key={link.label}
                   href={link.href}
                   onClick={closeMenu}
-                  className="rounded-xl px-3 py-2.5 text-base font-medium text-slate-700 hover:bg-slate-100"
+                  className="rounded-xl px-3 py-2.5 text-base font-medium text-slate-700 hover:bg-brand-50"
                 >
                   {link.label}
                 </a>
@@ -142,7 +173,10 @@ export default function Navbar() {
               {user ? (
                 <>
                   <p className="px-3 text-sm text-slate-600">
-                    Signed in as <span className="font-semibold">{user.name}</span>
+                    Signed in as{" "}
+                    <span className="font-semibold text-navy-900">
+                      {user.name}
+                    </span>
                   </p>
                   <Button
                     as={Link}
@@ -162,10 +196,10 @@ export default function Navbar() {
                     variant="outline"
                     onClick={closeMenu}
                   >
-                    Log in
+                    Login
                   </Button>
                   <Button as={Link} to="/register" onClick={closeMenu}>
-                    Get started
+                    Register
                   </Button>
                 </>
               )}

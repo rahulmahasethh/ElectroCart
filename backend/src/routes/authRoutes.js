@@ -3,7 +3,7 @@ import {
   register,
   login,
   logout,
-  me,
+  getProfile,
 } from "../controllers/authController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { validateRequest } from "../middleware/validateRequest.js";
@@ -14,6 +14,7 @@ const router = Router();
 router.post("/register", validateRequest(validateRegister), register);
 router.post("/login", validateRequest(validateLogin), login);
 router.post("/logout", logout);
-router.get("/me", protect, me);
+router.get("/profile", protect, getProfile);
+router.get("/me", protect, getProfile);
 
 export default router;

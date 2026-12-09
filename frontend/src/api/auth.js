@@ -13,5 +13,5 @@ export function logoutUser() {
 }
 
 export function getCurrentUser() {
-  return api("/auth/me");
+  return api("/auth/profile");
 }
