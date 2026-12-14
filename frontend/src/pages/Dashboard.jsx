@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Container from "../components/layout/Container";
 import Alert from "../components/ui/Alert";
+import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import AccountOverviewCard from "../components/dashboard/AccountOverviewCard";
 import CatalogPanel from "../components/dashboard/CatalogPanel";
@@ -11,26 +13,8 @@ import OrdersPanel from "../components/dashboard/OrdersPanel";
 import SupportChatPanel from "../components/dashboard/SupportChatPanel";
 import { useAuth } from "../hooks/useAuth";
 import { useCart } from "../hooks/useCart";
+import { useShop } from "../hooks/useShop";
 import { getFeaturedProducts } from "../api/products";
-
-const INITIAL_ORDERS = [
-  {
-    id: "EC-98421",
-    summary: "Apex UltraBook Pro 16 + Quantum Thunderbolt 4 Dock",
-    date: "Oct 24, 2026",
-    paymentStatus: "Paid",
-    status: "Shipped",
-    total: 2278,
-  },
-  {
-    id: "EC-87319",
-    summary: "Studio ANC Wireless Headphones",
-    date: "Oct 12, 2026",
-    paymentStatus: "Paid",
-    status: "Delivered",
-    total: 349,
-  },
-];
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -43,19 +27,26 @@ export default function Dashboard() {
     removeFromCart,
     clearCart,
   } = useCart();
+  const {
+    wishlistIds,
+    compareIds,
+    orders,
+    toggleWishlist,
+    removeFromWishlist,
+    clearWishlist,
+    toggleCompare,
+    clearCompare,
+    placeOrder,
+  } = useShop();
 
   const [activeTab, setActiveTab] = useState("catalog");
   const [products, setProducts] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [wishlistIds, setWishlistIds] = useState([1, 3]);
-  const [compareIds, setCompareIds] = useState([1, 2]);
-  const [orders, setOrders] = useState(INITIAL_ORDERS);
   const [recentlyAddedId, setRecentlyAddedId] = useState(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const orderCounterRef = useRef(98422);
 
   useEffect(() => {
     getFeaturedProducts()
@@ -72,58 +63,32 @@ export default function Dashboard() {
     }, 1200);
   }
 
-  function handleToggleWishlist(productId) {
-    setWishlistIds((prev) =>
-      prev.includes(productId)
-        ? prev.filter((id) => id !== productId)
-        : [...prev, productId]
-    );
-  }
-
   function handleToggleCompare(productId) {
-    setNotice("");
-    setCompareIds((prev) => {
-      if (prev.includes(productId)) {
-        return prev.filter((id) => id !== productId);
-      }
-      if (prev.length >= 4) {
-        setNotice("You can compare up to 4 products at a time.");
-        return prev;
-      }
-      return [...prev, productId];
-    });
+    const result = toggleCompare(productId);
+    setNotice(result.ok ? "" : result.message);
   }
 
   function handleMoveToCart(product) {
     addToCart(product);
-    setWishlistIds((prev) => prev.filter((id) => id !== product.id));
+    removeFromWishlist(product.id);
     setNotice(`${product.name} moved from wishlist to cart.`);
   }
 
   function handleMoveAllToCart(savedProducts) {
     savedProducts.forEach((product) => addToCart(product));
-    setWishlistIds([]);
+    clearWishlist();
     setNotice("All wishlist items moved to your cart.");
   }
 
   function handlePlaceOrder() {
     if (cartItems.length === 0) return;
 
-    const newOrder = {
-      id: `EC-${orderCounterRef.current++}`,
-      summary: cartItems
-        .map((item) => `${item.name} (x${item.quantity})`)
-        .join(", "),
-      date: new Date().toLocaleDateString(undefined, { dateStyle: "medium" }),
-      paymentStatus: "Paid (Sandbox)",
-      status: "Confirmed",
-      total: subtotal,
-    };
-
-    setOrders((prev) => [newOrder, ...prev]);
-    clearCart();
-    setActiveTab("orders");
-    setNotice(`Order #${newOrder.id} confirmed! Track its progress below.`);
+    const newOrder = placeOrder(cartItems, subtotal);
+    if (newOrder) {
+      clearCart();
+      setActiveTab("orders");
+      setNotice(`Order #${newOrder.id} confirmed! Track its progress below.`);
+    }
   }
 
   const tabs = [
@@ -187,7 +152,7 @@ export default function Dashboard() {
               wishlistIds={wishlistIds}
               compareIds={compareIds}
               onAddToCart={handleAddToCart}
-              onToggleWishlist={handleToggleWishlist}
+              onToggleWishlist={toggleWishlist}
               onToggleCompare={handleToggleCompare}
             />
           )}
@@ -197,7 +162,7 @@ export default function Dashboard() {
               products={products}
               compareIds={compareIds}
               onToggleCompare={handleToggleCompare}
-              onClearCompare={() => setCompareIds([])}
+              onClearCompare={clearCompare}
               onAddToCart={handleAddToCart}
             />
           )}
@@ -208,7 +173,7 @@ export default function Dashboard() {
               wishlistIds={wishlistIds}
               onMoveToCart={handleMoveToCart}
               onMoveAllToCart={handleMoveAllToCart}
-              onRemoveFromWishlist={handleToggleWishlist}
+              onRemoveFromWishlist={removeFromWishlist}
             />
           )}
 
@@ -228,13 +193,20 @@ export default function Dashboard() {
 
           {activeTab === "admin" && user?.role === "admin" && (
             <Card>
-              <h2 className="text-xl font-bold text-navy-900">
-                Admin Management Panel
-              </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Manage products, categories, inventory, orders, payments,
-                reviews, and customer support queries.
-              </p>
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                  <h2 className="text-xl font-bold text-navy-900">
+                    Admin Management Panel
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-600">
+                    Manage products, categories, inventory, orders, and
+                    customer support queries with RBAC protection.
+                  </p>
+                </div>
+                <Button as={Link} to="/admin/products">
+                  Manage Products (CRUD)
+                </Button>
+              </div>
               <div className="mt-6 grid gap-4 sm:grid-cols-3">
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                   <p className="text-xs font-semibold text-slate-500 uppercase">
