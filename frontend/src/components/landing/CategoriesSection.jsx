@@ -4,27 +4,27 @@ const categories = [
   {
     name: "Smartphones",
     subtitle: "5G Flagships & OLED Displays",
-    image: "/images/smartphone.svg",
+    image: "/images/smartphone.jpg",
   },
   {
     name: "Laptops",
     subtitle: "Ultrabooks & Workstations",
-    image: "/images/laptop.svg",
+    image: "/images/laptop.jpg",
   },
   {
     name: "Headphones",
     subtitle: "Noise-Cancelling & Studio Audio",
-    image: "/images/headphones.svg",
+    image: "/images/headphones.jpg",
   },
   {
     name: "Accessories",
     subtitle: "Thunderbolt Docks & Chargers",
-    image: "/images/dock.svg",
+    image: "/images/dock.jpg",
   },
   {
     name: "Smart Devices",
     subtitle: "Wearables & Connected Tech",
-    image: "/images/smartwatch.svg",
+    image: "/images/smartwatch.jpg",
   },
 ];
 
