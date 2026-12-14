@@ -18,10 +18,44 @@ export default function CartProvider({ children }) {
     });
   }
 
+  function updateQuantity(productId, delta) {
+    setItems((prev) =>
+      prev
+        .map((item) =>
+          item.id === productId
+            ? { ...item, quantity: item.quantity + delta }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  }
+
+  function removeFromCart(productId) {
+    setItems((prev) => prev.filter((item) => item.id !== productId));
+  }
+
+  function clearCart() {
+    setItems([]);
+  }
+
   const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
+  const subtotal = items.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
 
   return (
-    <CartContext.Provider value={{ items, totalCount, addToCart }}>
+    <CartContext.Provider
+      value={{
+        items,
+        totalCount,
+        subtotal,
+        addToCart,
+        updateQuantity,
+        removeFromCart,
+        clearCart,
+      }}
+    >
       {children}
     </CartContext.Provider>
   );
