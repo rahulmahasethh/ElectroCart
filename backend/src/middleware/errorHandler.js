@@ -4,7 +4,13 @@ export function errorHandler(err, req, res, next) {
   }
 
   if (err.code === "23505") {
-    return res.status(409).json({ message: "An account with this email already exists" });
+    const isProduct =
+      err.table === "products" || err.constraint?.includes("product");
+    return res.status(409).json({
+      message: isProduct
+        ? "A product with this name and brand already exists"
+        : "An account with this email already exists",
+    });
   }
 
   const status = err.status || 500;
