@@ -59,12 +59,15 @@ export default function Register() {
   return (
     <AuthCard
       title="Create your account"
-      subtitle="Join ElectroCart to compare devices and shop with confidence"
+      subtitle="Join ElectroCart for smarter electronics shopping"
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" className="font-semibold text-brand-700 hover:underline">
-            Log in
+          <Link
+            to="/login"
+            className="font-semibold text-brand-700 hover:underline"
+          >
+            Login here
           </Link>
         </>
       }
@@ -75,8 +78,8 @@ export default function Register() {
         <Input
           id="name"
           name="name"
-          label="Full name"
-          placeholder="Alex Morgan"
+          label="Full Name"
+          placeholder="Rahul Mahaseth"
           autoComplete="name"
           value={form.name}
           onChange={handleChange}
@@ -87,7 +90,7 @@ export default function Register() {
           id="email"
           name="email"
           type="email"
-          label="Email address"
+          label="Email Address"
           placeholder="you@example.com"
           autoComplete="email"
           value={form.email}
@@ -109,7 +112,7 @@ export default function Register() {
         <PasswordInput
           id="confirmPassword"
           name="confirmPassword"
-          label="Confirm password"
+          label="Confirm Password"
           placeholder="Re-enter your password"
           autoComplete="new-password"
           value={form.confirmPassword}
@@ -142,7 +145,7 @@ export default function Register() {
         </div>
 
         <Button type="submit" className="mt-1 w-full" disabled={submitting}>
-          {submitting ? "Creating account..." : "Create account"}
+          {submitting ? "Creating account..." : "Create Account"}
         </Button>
       </form>
     </AuthCard>
