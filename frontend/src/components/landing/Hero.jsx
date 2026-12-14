@@ -75,9 +75,9 @@ export default function Hero() {
                 </div>
                 <div className="rounded-xl bg-white/10 p-2">
                   <img
-                    src="/images/laptop.svg"
+                    src="/images/laptop.jpg"
                     alt="Apex UltraBook Pro 16 laptop"
-                    className="h-32 w-full object-contain"
+                    className="h-32 w-full rounded-lg object-cover"
                   />
                 </div>
               </div>
