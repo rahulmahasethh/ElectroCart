@@ -1,7 +1,8 @@
 import { COOKIE_NAME, verifyToken } from "../utils/token.js";
 import { AppError } from "../utils/AppError.js";
+import { findById } from "../models/userModel.js";
 
-export function protect(req, res, next) {
+export async function protect(req, res, next) {
   let token = req.cookies?.[COOKIE_NAME];
 
   if (!token && req.headers.authorization?.startsWith("Bearer ")) {
@@ -19,7 +20,13 @@ export function protect(req, res, next) {
     throw new AppError("Invalid or expired session token", 401);
   }
 
-  req.userId = decoded.id;
-  req.userRole = decoded.role;
+  const user = await findById(decoded.id);
+  if (!user) {
+    throw new AppError("User no longer exists", 401);
+  }
+
+  req.user = user;
+  req.userId = user.id;
+  req.userRole = user.role;
   next();
 }
