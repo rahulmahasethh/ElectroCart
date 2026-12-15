@@ -1,14 +1,5 @@
 import Card from "../ui/Card";
-
-function formatCreatedAt(createdAt) {
-  if (!createdAt) return "N/A";
-  const date = new Date(createdAt);
-  if (Number.isNaN(date.getTime())) return "N/A";
-  return date.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "medium",
-  });
-}
+import { formatDateTime } from "../../utils/formatters";
 
 export default function AccountOverviewCard({
   user,
@@ -75,7 +66,7 @@ export default function AccountOverviewCard({
             Account Created
           </p>
           <p className="mt-1 text-base font-bold text-navy-900 sm:text-lg">
-            {formatCreatedAt(user?.created_at)}
+            {formatDateTime(user?.created_at)}
           </p>
         </Card>
         <Card>

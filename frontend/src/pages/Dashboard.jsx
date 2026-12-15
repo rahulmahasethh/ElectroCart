@@ -11,6 +11,7 @@ import WishlistPanel from "../components/dashboard/WishlistPanel";
 import CartPanel from "../components/dashboard/CartPanel";
 import OrdersPanel from "../components/dashboard/OrdersPanel";
 import SupportChatPanel from "../components/dashboard/SupportChatPanel";
+import AdminUsersTable from "../components/dashboard/AdminUsersTable";
 import { useAuth } from "../hooks/useAuth";
 import { useCart } from "../hooks/useCart";
 import { useShop } from "../hooks/useShop";
@@ -192,48 +193,52 @@ export default function Dashboard() {
           {activeTab === "support" && <SupportChatPanel userName={user?.name} />}
 
           {activeTab === "admin" && user?.role === "admin" && (
-            <Card>
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div>
-                  <h2 className="text-xl font-bold text-navy-900">
-                    Admin Management Panel
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Manage products, categories, inventory, orders, and
-                    customer support queries with RBAC protection.
-                  </p>
+            <div className="space-y-6">
+              <Card>
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div>
+                    <h2 className="text-xl font-bold text-navy-900">
+                      Admin Management Panel
+                    </h2>
+                    <p className="mt-1 text-sm text-slate-600">
+                      Manage products, categories, inventory, orders, and
+                      registered user accounts with RBAC protection.
+                    </p>
+                  </div>
+                  <Button as={Link} to="/admin/products">
+                    Manage Products (CRUD)
+                  </Button>
                 </div>
-                <Button as={Link} to="/admin/products">
-                  Manage Products (CRUD)
-                </Button>
-              </div>
-              <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <p className="text-xs font-semibold text-slate-500 uppercase">
-                    Catalog Products
-                  </p>
-                  <p className="mt-1 text-2xl font-bold text-navy-900">
-                    {products.length}
-                  </p>
+                <div className="mt-6 grid gap-4 sm:grid-cols-3">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <p className="text-xs font-semibold text-slate-500 uppercase">
+                      Catalog Products
+                    </p>
+                    <p className="mt-1 text-2xl font-bold text-navy-900">
+                      {products.length}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <p className="text-xs font-semibold text-slate-500 uppercase">
+                      Active Orders
+                    </p>
+                    <p className="mt-1 text-2xl font-bold text-brand-700">
+                      {orders.length}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <p className="text-xs font-semibold text-slate-500 uppercase">
+                      Support Queue
+                    </p>
+                    <p className="mt-1 text-2xl font-bold text-emerald-600">
+                      Online
+                    </p>
+                  </div>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <p className="text-xs font-semibold text-slate-500 uppercase">
-                    Active Orders
-                  </p>
-                  <p className="mt-1 text-2xl font-bold text-brand-700">
-                    {orders.length}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <p className="text-xs font-semibold text-slate-500 uppercase">
-                    Support Queue
-                  </p>
-                  <p className="mt-1 text-2xl font-bold text-emerald-600">
-                    Online
-                  </p>
-                </div>
-              </div>
-            </Card>
+              </Card>
+
+              <AdminUsersTable />
+            </div>
           )}
         </div>
       </Container>

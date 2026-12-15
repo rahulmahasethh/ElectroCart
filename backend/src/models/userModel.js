@@ -47,6 +47,13 @@ export async function findById(id) {
   return result.rows[0];
 }
 
+export async function findAllUsers() {
+  const result = await pool.query(
+    `SELECT ${PUBLIC_COLUMNS} FROM users ORDER BY id ASC`
+  );
+  return result.rows;
+}
+
 export async function createUser(name, email, passwordHash, acceptedTerms = true) {
   const result = await pool.query(
     `INSERT INTO users (name, email, password_hash, accepted_terms)

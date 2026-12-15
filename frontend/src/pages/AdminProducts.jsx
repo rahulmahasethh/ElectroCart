@@ -5,6 +5,7 @@ import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
 import ProductForm from "../components/products/ProductForm";
 import AdminProductCard from "../components/products/AdminProductCard";
+import AdminUsersTable from "../components/dashboard/AdminUsersTable";
 import { useDebounce } from "../hooks/useDebounce";
 import { PRODUCT_CATEGORIES } from "../utils/validators";
 import {
@@ -166,6 +167,10 @@ export default function AdminProducts() {
               ))}
             </div>
           )}
+        </div>
+
+        <div className="mt-10">
+          <AdminUsersTable />
         </div>
       </Container>
     </section>
