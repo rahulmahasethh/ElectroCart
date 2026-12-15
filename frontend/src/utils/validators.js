@@ -1,5 +1,13 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export const PRODUCT_CATEGORIES = [
+  "Laptops",
+  "Smartphones",
+  "Headphones",
+  "Accessories",
+  "Smart Devices",
+];
+
 export function validateLogin({ email, password }) {
   const errors = {};
 
@@ -51,6 +59,42 @@ export function validateRegister({
 
   if (!acceptedTerms) {
     errors.acceptedTerms = "You must agree to the Terms and Conditions";
+  }
+
+  return errors;
+}
+
+export function validateProduct({ name, category, brand, price, stock, specs }) {
+  const errors = {};
+
+  if (!name || name.trim().length < 2) {
+    errors.name = "Product name must be at least 2 characters";
+  } else if (name.trim().length > 150) {
+    errors.name = "Product name must be at most 150 characters";
+  }
+
+  if (!PRODUCT_CATEGORIES.includes(category)) {
+    errors.category = "Please select a valid category";
+  }
+
+  if (!brand || brand.trim().length < 2) {
+    errors.brand = "Brand must be at least 2 characters";
+  }
+
+  const parsedPrice = Number(price);
+  if (!Number.isInteger(parsedPrice) || parsedPrice <= 0) {
+    errors.price = "Price must be a whole number greater than 0";
+  }
+
+  if (stock !== "" && stock !== undefined) {
+    const parsedStock = Number(stock);
+    if (!Number.isInteger(parsedStock) || parsedStock < 0) {
+      errors.stock = "Stock must be 0 or greater";
+    }
+  }
+
+  if (!specs || specs.trim().length < 5) {
+    errors.specs = "Specifications must be at least 5 characters";
   }
 
   return errors;
