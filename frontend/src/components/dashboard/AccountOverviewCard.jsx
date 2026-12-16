@@ -10,7 +10,7 @@ export default function AccountOverviewCard({
 }) {
   return (
     <>
-      <div className="rounded-3xl bg-linear-to-r from-navy-900 via-brand-900 to-brand-600 p-6 text-white shadow-md sm:p-8">
+      <div className="rounded-3xl bg-brand-700 p-6 text-white shadow-md sm:p-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p className="text-xs font-semibold tracking-wider text-brand-200 uppercase">
