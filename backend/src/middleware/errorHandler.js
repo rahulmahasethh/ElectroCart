@@ -3,8 +3,22 @@ export function errorHandler(err, req, res, next) {
     return res.status(400).json({ message: "Invalid JSON in request body" });
   }
 
+  if (err.code === "LIMIT_FILE_SIZE") {
+    return res.status(413).json({ message: "File is too large" });
+  }
+
+  if (err.code === "LIMIT_UNEXPECTED_FILE") {
+    return res.status(400).json({ message: "Unexpected file field" });
+  }
+
   if (err.code === "23505") {
-    return res.status(409).json({ message: "An account with this email already exists" });
+    const isProduct =
+      err.table === "products" || err.constraint?.includes("product");
+    return res.status(409).json({
+      message: isProduct
+        ? "A product with this name and brand already exists"
+        : "An account with this email already exists",
+    });
   }
 
   const status = err.status || 500;

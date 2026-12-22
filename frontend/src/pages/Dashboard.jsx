@@ -1,14 +1,52 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Container from "../components/layout/Container";
-import Card from "../components/ui/Card";
 import Alert from "../components/ui/Alert";
+import Button from "../components/ui/Button";
+import Card from "../components/ui/Card";
+import AccountOverviewCard from "../components/dashboard/AccountOverviewCard";
+import CatalogPanel from "../components/dashboard/CatalogPanel";
+import ComparePanel from "../components/dashboard/ComparePanel";
+import WishlistPanel from "../components/dashboard/WishlistPanel";
+import CartPanel from "../components/dashboard/CartPanel";
+import OrdersPanel from "../components/dashboard/OrdersPanel";
+import SupportChatPanel from "../components/dashboard/SupportChatPanel";
+import AdminUsersTable from "../components/dashboard/AdminUsersTable";
 import { useAuth } from "../hooks/useAuth";
+import { useCart } from "../hooks/useCart";
+import { useShop } from "../hooks/useShop";
 import { getFeaturedProducts } from "../api/products";
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const {
+    items: cartItems,
+    totalCount,
+    subtotal,
+    addToCart,
+    updateQuantity,
+    removeFromCart,
+    clearCart,
+  } = useCart();
+  const {
+    wishlistIds,
+    compareIds,
+    orders,
+    toggleWishlist,
+    removeFromWishlist,
+    clearWishlist,
+    toggleCompare,
+    clearCompare,
+    placeOrder,
+  } = useShop();
+
+  const [activeTab, setActiveTab] = useState("catalog");
   const [products, setProducts] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [recentlyAddedId, setRecentlyAddedId] = useState(null);
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -18,90 +56,188 @@ export default function Dashboard() {
       .finally(() => setLoadingProducts(false));
   }, []);
 
+  function handleAddToCart(product) {
+    addToCart(product);
+    setRecentlyAddedId(product.id);
+    setTimeout(() => {
+      setRecentlyAddedId((current) => (current === product.id ? null : current));
+    }, 1200);
+  }
+
+  function handleToggleCompare(productId) {
+    const result = toggleCompare(productId);
+    setNotice(result.ok ? "" : result.message);
+  }
+
+  function handleMoveToCart(product) {
+    addToCart(product);
+    removeFromWishlist(product.id);
+    setNotice(`${product.name} moved from wishlist to cart.`);
+  }
+
+  function handleMoveAllToCart(savedProducts) {
+    savedProducts.forEach((product) => addToCart(product));
+    clearWishlist();
+    setNotice("All wishlist items moved to your cart.");
+  }
+
+  function handlePlaceOrder() {
+    if (cartItems.length === 0) return;
+
+    const newOrder = placeOrder(cartItems, subtotal);
+    if (newOrder) {
+      clearCart();
+      setActiveTab("orders");
+      setNotice(`Order #${newOrder.id} confirmed! Track its progress below.`);
+    }
+  }
+
+  const tabs = [
+    { id: "catalog", label: "Browse & Search" },
+    { id: "compare", label: `Compare (${compareIds.length})` },
+    { id: "wishlist", label: `Wishlist (${wishlistIds.length})` },
+    { id: "cart", label: `Cart (${totalCount})` },
+    { id: "orders", label: `Orders (${orders.length})` },
+    { id: "support", label: "Live Chat" },
+    ...(user?.role === "admin"
+      ? [{ id: "admin", label: "Admin Panel" }]
+      : []),
+  ];
+
   return (
     <section className="bg-slate-50 py-10 sm:py-14">
       <Container>
-        <div className="rounded-3xl bg-linear-to-r from-brand-700 to-brand-600 p-6 text-white shadow-sm sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-wider text-brand-100">
-            Customer Dashboard
-          </p>
-          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
-            Welcome, {user?.name}
-          </h1>
-          <p className="mt-2 text-sm text-brand-100 sm:text-base">
-            Signed in with {user?.email} &bull; Role:{" "}
-            <span className="font-semibold capitalize">{user?.role}</span>
-          </p>
+        <AccountOverviewCard
+          user={user}
+          totalCartCount={totalCount}
+          wishlistCount={wishlistIds.length}
+          compareCount={compareIds.length}
+          ordersCount={orders.length}
+        />
+
+        <div className="mt-8 flex flex-wrap gap-2 border-b border-slate-200 pb-4">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setActiveTab(tab.id);
+                setNotice("");
+              }}
+              className={`cursor-pointer rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+                activeTab === tab.id
+                  ? "bg-brand-600 text-white shadow-sm"
+                  : "border border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:text-brand-700"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
-          <Card>
-            <p className="text-sm text-slate-500">Account Status</p>
-            <p className="mt-1 text-xl font-bold text-emerald-600">
-              Verified &amp; Active
-            </p>
-          </Card>
-          <Card>
-            <p className="text-sm text-slate-500">Terms Accepted</p>
-            <p className="mt-1 text-xl font-bold text-slate-900">
-              {user?.accepted_terms ? "Yes" : "Pending"}
-            </p>
-          </Card>
-          <Card>
-            <p className="text-sm text-slate-500">Featured Devices</p>
-            <p className="mt-1 text-xl font-bold text-brand-600">
-              {products.length} Available
-            </p>
-          </Card>
+        <div className="mt-4 space-y-3">
+          <Alert type="error">{error}</Alert>
+          <Alert type="info">{notice}</Alert>
         </div>
 
-        <div className="mt-10">
-          <h2 className="text-xl font-bold text-slate-900">
-            Featured ElectroCart Hardware
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Loaded live from the ElectroCart backend API for authenticated
-            sessions.
-          </p>
+        <div className="mt-6">
+          {activeTab === "catalog" && (
+            <CatalogPanel
+              products={products}
+              loading={loadingProducts}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              selectedCategory={selectedCategory}
+              onCategoryChange={setSelectedCategory}
+              recentlyAddedId={recentlyAddedId}
+              wishlistIds={wishlistIds}
+              compareIds={compareIds}
+              onAddToCart={handleAddToCart}
+              onToggleWishlist={toggleWishlist}
+              onToggleCompare={handleToggleCompare}
+            />
+          )}
 
-          <div className="mt-4">
-            <Alert type="error">{error}</Alert>
-          </div>
+          {activeTab === "compare" && (
+            <ComparePanel
+              products={products}
+              compareIds={compareIds}
+              onToggleCompare={handleToggleCompare}
+              onClearCompare={clearCompare}
+              onAddToCart={handleAddToCart}
+            />
+          )}
 
-          {loadingProducts ? (
-            <p className="mt-6 text-sm text-slate-600">
-              Loading featured electronics...
-            </p>
-          ) : (
-            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {products.map((product) => (
-                <Card key={product.id} className="flex flex-col justify-between">
+          {activeTab === "wishlist" && (
+            <WishlistPanel
+              products={products}
+              wishlistIds={wishlistIds}
+              onMoveToCart={handleMoveToCart}
+              onMoveAllToCart={handleMoveAllToCart}
+              onRemoveFromWishlist={removeFromWishlist}
+            />
+          )}
+
+          {activeTab === "cart" && (
+            <CartPanel
+              items={cartItems}
+              subtotal={subtotal}
+              onUpdateQuantity={updateQuantity}
+              onRemoveItem={removeFromCart}
+              onPlaceOrder={handlePlaceOrder}
+            />
+          )}
+
+          {activeTab === "orders" && <OrdersPanel orders={orders} />}
+
+          {activeTab === "support" && <SupportChatPanel userName={user?.name} />}
+
+          {activeTab === "admin" && user?.role === "admin" && (
+            <div className="space-y-6">
+              <Card>
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
-                        {product.category}
-                      </span>
-                      <span className="text-xs font-medium text-amber-600">
-                        {product.rating} ★
-                      </span>
-                    </div>
-                    <h3 className="mt-3 text-base font-bold text-slate-900">
-                      {product.name}
-                    </h3>
-                    <p className="mt-1 text-xs text-slate-500">{product.brand}</p>
-                    <p className="mt-2 text-sm text-slate-600">{product.specs}</p>
+                    <h2 className="text-xl font-bold text-navy-900">
+                      Admin Management Panel
+                    </h2>
+                    <p className="mt-1 text-sm text-slate-600">
+                      Manage products, categories, inventory, orders, and
+                      registered user accounts with RBAC protection.
+                    </p>
                   </div>
+                  <Button as={Link} to="/admin/products">
+                    Manage Products (CRUD)
+                  </Button>
+                </div>
+                <div className="mt-6 grid gap-4 sm:grid-cols-3">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <p className="text-xs font-semibold text-slate-500 uppercase">
+                      Catalog Products
+                    </p>
+                    <p className="mt-1 text-2xl font-bold text-navy-900">
+                      {products.length}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <p className="text-xs font-semibold text-slate-500 uppercase">
+                      Active Orders
+                    </p>
+                    <p className="mt-1 text-2xl font-bold text-brand-700">
+                      {orders.length}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <p className="text-xs font-semibold text-slate-500 uppercase">
+                      Support Queue
+                    </p>
+                    <p className="mt-1 text-2xl font-bold text-emerald-600">
+                      Online
+                    </p>
+                  </div>
+                </div>
+              </Card>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                    <span className="text-lg font-extrabold text-slate-900">
-                      ${product.price.toLocaleString()}
-                    </span>
-                    <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-                      {product.badge}
-                    </span>
-                  </div>
-                </Card>
-              ))}
+              <AdminUsersTable />
             </div>
           )}
         </div>

@@ -4,12 +4,18 @@ import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import App from "./App.jsx";
 import AuthProvider from "./context/AuthProvider.jsx";
+import CartProvider from "./context/CartProvider.jsx";
+import ShopProvider from "./context/ShopProvider.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <App />
+        <CartProvider>
+          <ShopProvider>
+            <App />
+          </ShopProvider>
+        </CartProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>

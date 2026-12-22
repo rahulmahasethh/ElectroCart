@@ -1,5 +1,13 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const ALLOWED_CATEGORIES = [
+  "Laptops",
+  "Smartphones",
+  "Headphones",
+  "Accessories",
+  "Smart Devices",
+];
+
 export function validateRegister(body) {
   const { name, email, password, confirmPassword, acceptedTerms } = body ?? {};
 
@@ -35,7 +43,7 @@ export function validateRegister(body) {
     return "Passwords do not match";
   }
 
-  if (acceptedTerms !== true) {
+  if (acceptedTerms !== true && acceptedTerms !== "true") {
     return "You must agree to the Terms and Conditions to register";
   }
 
@@ -56,6 +64,47 @@ export function validateLogin(body) {
 
   if (!EMAIL_REGEX.test(email.trim())) {
     return "Please enter a valid email address";
+  }
+
+  return null;
+}
+
+export function validateProduct(body) {
+  const { name, category, brand, price, stock, specs } = body ?? {};
+
+  if (
+    typeof name !== "string" ||
+    typeof category !== "string" ||
+    typeof brand !== "string" ||
+    typeof specs !== "string"
+  ) {
+    return "Product name, category, brand, and specs are required";
+  }
+
+  if (name.trim().length < 2 || name.trim().length > 150) {
+    return "Product name must be between 2 and 150 characters";
+  }
+
+  if (!ALLOWED_CATEGORIES.includes(category.trim())) {
+    return `Category must be one of: ${ALLOWED_CATEGORIES.join(", ")}`;
+  }
+
+  if (brand.trim().length < 2 || brand.trim().length > 80) {
+    return "Brand must be between 2 and 80 characters";
+  }
+
+  const parsedPrice = Number(price);
+  if (!Number.isInteger(parsedPrice) || parsedPrice <= 0) {
+    return "Price must be a whole number greater than 0";
+  }
+
+  const parsedStock = stock === undefined || stock === "" ? 10 : Number(stock);
+  if (!Number.isInteger(parsedStock) || parsedStock < 0) {
+    return "Stock must be 0 or greater";
+  }
+
+  if (specs.trim().length < 5) {
+    return "Specifications must be at least 5 characters";
   }
 
   return null;
