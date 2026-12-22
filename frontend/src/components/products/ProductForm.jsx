@@ -1,12 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Card from "../ui/Card";
 import Input from "../ui/Input";
 import Button from "../ui/Button";
 import Alert from "../ui/Alert";
+import { resolveProductImage } from "../../utils/urls";
 import {
   PRODUCT_CATEGORIES,
   validateProduct,
 } from "../../utils/validators";
+
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_SIZE = 5 * 1024 * 1024;
 
 export default function ProductForm({
   initial,
@@ -24,12 +28,54 @@ export default function ProductForm({
     badge: initial?.badge ?? "",
     specs: initial?.specs ?? "",
   });
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    return () => {
+      if (imagePreview) URL.revokeObjectURL(imagePreview);
+    };
+  }, [imagePreview]);
+
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
+  }
+
+  function handleImageChange(e) {
+    const file = e.target.files?.[0];
+    setErrors((prev) => ({ ...prev, image: undefined }));
+
+    if (!file) {
+      setImageFile(null);
+      setImagePreview("");
+      return;
+    }
+
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setImageFile(null);
+      setImagePreview("");
+      setErrors((prev) => ({
+        ...prev,
+        image: "Choose a JPG, PNG, or WebP image.",
+      }));
+      return;
+    }
+
+    if (file.size > MAX_SIZE) {
+      setImageFile(null);
+      setImagePreview("");
+      setErrors((prev) => ({
+        ...prev,
+        image: "Product image must be smaller than 5 MB.",
+      }));
+      return;
+    }
+
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
   }
 
   async function handleSubmit(e) {
@@ -42,15 +88,19 @@ export default function ProductForm({
 
     setSubmitting(true);
     try {
-      await onSubmit({
-        name: form.name.trim(),
-        category: form.category,
-        brand: form.brand.trim(),
-        price: Number(form.price),
-        stock: form.stock === "" ? 10 : Number(form.stock),
-        badge: form.badge.trim(),
-        specs: form.specs.trim(),
-      });
+      await onSubmit(
+        {
+          name: form.name.trim(),
+          category: form.category,
+          brand: form.brand.trim(),
+          price: Number(form.price),
+          stock: form.stock === "" ? 10 : Number(form.stock),
+          badge: form.badge.trim(),
+          specs: form.specs.trim(),
+          image: initial?.image || undefined,
+        },
+        imageFile
+      );
     } catch (error) {
       setServerError(error.message);
     } finally {
@@ -159,6 +209,44 @@ export default function ProductForm({
             value={form.badge}
             onChange={handleChange}
           />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="product-image"
+            className="text-sm font-semibold text-navy-900"
+          >
+            Product Image (Optional Upload)
+          </label>
+          <div className="flex flex-col items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center">
+            {imagePreview || initial?.image ? (
+              <img
+                src={imagePreview || resolveProductImage(initial.image)}
+                alt="Product preview"
+                className="h-16 w-24 shrink-0 rounded-lg border border-slate-200 bg-white object-cover"
+              />
+            ) : (
+              <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white text-xs text-slate-400">
+                No photo
+              </div>
+            )}
+            <div className="w-full space-y-1">
+              <input
+                id="product-image"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleImageChange}
+                className="w-full text-xs text-slate-600 file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-600 file:px-3 file:text-xs file:font-semibold file:text-white hover:file:bg-brand-700"
+              />
+              <p className="text-xs text-slate-500">
+                JPG, PNG, or WebP up to 5 MB. Leave empty to keep the current
+                image.
+              </p>
+            </div>
+          </div>
+          {errors.image && (
+            <p className="text-xs text-red-600">{errors.image}</p>
+          )}
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row">

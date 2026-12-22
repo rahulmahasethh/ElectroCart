@@ -12,23 +12,34 @@ import {
   findByEmail,
   findById,
 } from "../models/userModel.js";
+import { removeUpload } from "../utils/files.js";
 
 export async function register(req, res) {
   const name = req.body.name.trim();
   const email = req.body.email.trim().toLowerCase();
+  const avatarPath = req.file ? `avatars/${req.file.filename}` : null;
 
-  const existingUser = await findByEmail(email);
-  if (existingUser) {
-    throw new AppError("An account with this email already exists", 409);
+  if (!avatarPath) {
+    throw new AppError("Profile picture is required to create an account", 400);
   }
 
-  const passwordHash = await bcrypt.hash(req.body.password, 10);
-  const user = await createUser(name, email, passwordHash, true);
+  try {
+    const existingUser = await findByEmail(email);
+    if (existingUser) {
+      throw new AppError("An account with this email already exists", 409);
+    }
 
-  res.status(201).json({
-    message: "Account registered successfully",
-    user,
-  });
+    const passwordHash = await bcrypt.hash(req.body.password, 10);
+    const user = await createUser(name, email, passwordHash, true, avatarPath);
+
+    res.status(201).json({
+      message: "Account registered successfully",
+      user,
+    });
+  } catch (error) {
+    await removeUpload(avatarPath);
+    throw error;
+  }
 }
 
 export async function login(req, res) {
@@ -54,6 +65,7 @@ export async function login(req, res) {
       name: user.name,
       email: user.email,
       role: user.role,
+      avatar_path: user.avatar_path,
       accepted_terms: user.accepted_terms,
       created_at: user.created_at,
     },

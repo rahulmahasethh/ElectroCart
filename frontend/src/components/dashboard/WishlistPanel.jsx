@@ -1,5 +1,6 @@
 import Button from "../ui/Button";
 import Card from "../ui/Card";
+import { resolveProductImage } from "../../utils/urls";
 
 export default function WishlistPanel({
   products,
@@ -56,7 +57,7 @@ export default function WishlistPanel({
                   </button>
                 </div>
                 <img
-                  src={product.image}
+                  src={resolveProductImage(product.image)}
                   alt={product.name}
                   className="mx-auto my-3 h-28 object-contain"
                 />

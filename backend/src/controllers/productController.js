@@ -1,5 +1,6 @@
 import { AppError } from "../utils/AppError.js";
 import * as Product from "../models/productModel.js";
+import { removeUpload } from "../utils/files.js";
 
 const CATEGORY_DEFAULT_IMAGE = {
   Laptops: "/images/laptop.jpg",
@@ -78,8 +79,44 @@ export async function deleteProduct(req, res) {
   if (!product) {
     throw new AppError("Product not found", 404);
   }
+  if (product.image?.startsWith("/uploads/")) {
+    await removeUpload(product.image);
+  }
   res.json({
     message: "Product deleted successfully",
     product,
   });
+}
+
+export async function uploadProductImageHandler(req, res) {
+  if (!req.file) {
+    throw new AppError("Choose a product image to upload", 400);
+  }
+
+  const id = parseId(req.params.id);
+  const existing = await Product.findById(id);
+  if (!existing) {
+    await removeUpload(`products/${req.file.filename}`);
+    throw new AppError("Product not found", 404);
+  }
+
+  const newImageUrl = `/uploads/products/${req.file.filename}`;
+  const oldImageUrl = existing.image;
+
+  try {
+    const product = await Product.update(id, {
+      ...existing,
+      image: newImageUrl,
+    });
+    if (oldImageUrl?.startsWith("/uploads/") && oldImageUrl !== newImageUrl) {
+      await removeUpload(oldImageUrl);
+    }
+    res.json({
+      message: "Product image updated successfully",
+      product,
+    });
+  } catch (error) {
+    await removeUpload(`products/${req.file.filename}`);
+    throw error;
+  }
 }

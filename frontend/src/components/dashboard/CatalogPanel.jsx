@@ -1,4 +1,5 @@
 import Button from "../ui/Button";
+import { resolveProductImage } from "../../utils/urls";
 
 const CATEGORIES = [
   "All",
@@ -109,7 +110,7 @@ export default function CatalogPanel({
                     {isWishlisted ? "Saved" : "Save"}
                   </button>
                   <img
-                    src={product.image}
+                    src={resolveProductImage(product.image)}
                     alt={product.name}
                     className="mx-auto h-40 w-full object-contain"
                   />

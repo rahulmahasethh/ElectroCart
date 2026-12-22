@@ -27,3 +27,7 @@ export function updateProduct(id, data) {
 export function deleteProduct(id) {
   return api(`/products/${id}`, { method: "DELETE" });
 }
+
+export function uploadProductImage(id, formData) {
+  return api(`/products/${id}/image`, { method: "POST", body: formData });
+}

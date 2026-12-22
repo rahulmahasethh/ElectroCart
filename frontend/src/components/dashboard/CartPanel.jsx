@@ -1,5 +1,6 @@
 import Button from "../ui/Button";
 import Card from "../ui/Card";
+import { resolveProductImage } from "../../utils/urls";
 
 export default function CartPanel({
   items,
@@ -31,7 +32,7 @@ export default function CartPanel({
               >
                 <div className="flex items-center gap-4">
                   <img
-                    src={item.image}
+                    src={resolveProductImage(item.image)}
                     alt={item.name}
                     className="h-16 w-16 rounded-xl bg-brand-50 object-contain p-2"
                   />

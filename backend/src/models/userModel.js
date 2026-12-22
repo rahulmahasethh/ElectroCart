@@ -1,7 +1,7 @@
-import bcrypt from "bcryptjs";
 import pool from "../config/db.js";
 
-const PUBLIC_COLUMNS = "id, name, email, role, accepted_terms, created_at";
+const PUBLIC_COLUMNS =
+  "id, name, email, role, avatar_path, accepted_terms, created_at";
 
 export async function createUsersTable() {
   await pool.query(`
@@ -12,24 +12,24 @@ export async function createUsersTable() {
       password_hash TEXT NOT NULL,
       role VARCHAR(20) NOT NULL DEFAULT 'customer'
         CHECK (role IN ('admin', 'customer')),
+      avatar_path TEXT,
       accepted_terms BOOLEAN NOT NULL DEFAULT TRUE,
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     )
   `);
+
+  await pool.query(
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_path TEXT"
+  );
 }
 
-export async function seedAdminUser() {
-  const adminEmail = "admin@electrocart.io";
-  const existing = await findByEmail(adminEmail);
-  if (!existing) {
-    const passwordHash = await bcrypt.hash("Admin@1234", 10);
-    await pool.query(
-      `INSERT INTO users (name, email, password_hash, role, accepted_terms)
-       VALUES ($1, $2, $3, 'admin', TRUE)`,
-      ["ElectroCart Admin", adminEmail, passwordHash]
-    );
-    console.log("Seeded default admin account: admin@electrocart.io");
-  }
+export async function upsertAdmin(name, email, passwordHash) {
+  await pool.query(
+    `INSERT INTO users (name, email, password_hash, role, accepted_terms)
+     VALUES ($1, $2, $3, 'admin', TRUE)
+     ON CONFLICT (email) DO UPDATE SET role = 'admin'`,
+    [name, email, passwordHash]
+  );
 }
 
 export async function findByEmail(email) {
@@ -54,12 +54,34 @@ export async function findAllUsers() {
   return result.rows;
 }
 
-export async function createUser(name, email, passwordHash, acceptedTerms = true) {
+export async function createUser(
+  name,
+  email,
+  passwordHash,
+  acceptedTerms = true,
+  avatarPath = null
+) {
   const result = await pool.query(
-    `INSERT INTO users (name, email, password_hash, accepted_terms)
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO users (name, email, password_hash, accepted_terms, avatar_path)
+     VALUES ($1, $2, $3, $4, $5)
      RETURNING ${PUBLIC_COLUMNS}`,
-    [name, email, passwordHash, acceptedTerms]
+    [name, email, passwordHash, acceptedTerms, avatarPath]
+  );
+  return result.rows[0];
+}
+
+export async function setAvatar(id, avatarPath) {
+  const result = await pool.query(
+    `UPDATE users SET avatar_path = $1 WHERE id = $2 RETURNING ${PUBLIC_COLUMNS}`,
+    [avatarPath, id]
+  );
+  return result.rows[0];
+}
+
+export async function updateRole(id, role) {
+  const result = await pool.query(
+    `UPDATE users SET role = $1 WHERE id = $2 RETURNING ${PUBLIC_COLUMNS}`,
+    [role, id]
   );
   return result.rows[0];
 }

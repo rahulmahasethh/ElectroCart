@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Card from "../ui/Card";
 import Button from "../ui/Button";
+import { resolveProductImage } from "../../utils/urls";
 
 export default function AdminProductCard({ product, onEdit, onDelete }) {
   const [confirming, setConfirming] = useState(false);
@@ -19,9 +20,9 @@ export default function AdminProductCard({ product, onEdit, onDelete }) {
 
         <div className="mt-3 flex items-center gap-3">
           <img
-            src={product.image}
+            src={resolveProductImage(product.image)}
             alt={product.name}
-            className="h-14 w-14 rounded-xl bg-brand-50 object-contain p-2"
+            className="h-14 w-14 rounded-xl bg-brand-50 object-cover"
           />
           <div>
             <h3 className="text-base font-bold text-navy-900">

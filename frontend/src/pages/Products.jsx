@@ -9,6 +9,7 @@ import { useCart } from "../hooks/useCart";
 import { useShop } from "../hooks/useShop";
 import { useDebounce } from "../hooks/useDebounce";
 import { PRODUCT_CATEGORIES } from "../utils/validators";
+import { resolveProductImage } from "../utils/urls";
 
 const CATEGORIES = ["All", ...PRODUCT_CATEGORIES];
 
@@ -162,7 +163,7 @@ export default function Products() {
                     </button>
                     <Link to={`/products/${product.id}`}>
                       <img
-                        src={product.image}
+                        src={resolveProductImage(product.image)}
                         alt={product.name}
                         className="mx-auto h-40 w-full object-contain"
                       />

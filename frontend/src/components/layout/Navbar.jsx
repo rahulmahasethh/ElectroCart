@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Container from "./Container";
 import Button from "../ui/Button";
 import BrandLogo from "../ui/BrandLogo";
+import Avatar from "../ui/Avatar";
 import { useAuth } from "../../hooks/useAuth";
 import { useCart } from "../../hooks/useCart";
 
@@ -58,9 +59,16 @@ export default function Navbar() {
         <div className="hidden items-center gap-2.5 lg:flex">
           {user ? (
             <>
-              <span className="max-w-36 truncate whitespace-nowrap text-sm font-medium text-slate-600">
-                Hi, {user.name.split(" ")[0]}
-              </span>
+              <Link
+                to="/profile"
+                className="flex items-center gap-2 rounded-xl px-2 py-1 transition-colors hover:bg-slate-100"
+                title="View profile"
+              >
+                <Avatar user={user} size="sm" />
+                <span className="max-w-28 truncate whitespace-nowrap text-sm font-medium text-slate-700">
+                  {user.name.split(" ")[0]}
+                </span>
+              </Link>
               <Button
                 as={Link}
                 to="/dashboard"
@@ -172,12 +180,16 @@ export default function Navbar() {
             <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3">
               {user ? (
                 <>
-                  <p className="px-3 text-sm text-slate-600">
-                    Signed in as{" "}
-                    <span className="font-semibold text-navy-900">
+                  <Link
+                    to="/profile"
+                    onClick={closeMenu}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-slate-100"
+                  >
+                    <Avatar user={user} size="sm" />
+                    <span className="text-sm font-semibold text-navy-900">
                       {user.name}
                     </span>
-                  </p>
+                  </Link>
                   <Button
                     as={Link}
                     to="/dashboard"

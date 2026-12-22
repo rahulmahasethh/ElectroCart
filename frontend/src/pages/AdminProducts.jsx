@@ -13,6 +13,7 @@ import {
   deleteProduct,
   getProducts,
   updateProduct,
+  uploadProductImage,
 } from "../api/products";
 
 const CATEGORIES = ["All", ...PRODUCT_CATEGORIES];
@@ -53,17 +54,35 @@ export default function AdminProducts() {
     setEditing(product);
   }
 
-  async function handleCreate(data) {
+  async function handleCreate(data, imageFile) {
     const res = await createProduct(data);
-    setProducts((prev) => [...prev, res.product]);
+    let product = res.product;
+
+    if (imageFile) {
+      const formData = new FormData();
+      formData.append("image", imageFile);
+      const uploaded = await uploadProductImage(product.id, formData);
+      product = uploaded.product;
+    }
+
+    setProducts((prev) => [...prev, product]);
     setEditing(null);
     setNotice("Product added to PostgreSQL catalog");
   }
 
-  async function handleUpdate(data) {
+  async function handleUpdate(data, imageFile) {
     const res = await updateProduct(editing.id, data);
+    let product = res.product;
+
+    if (imageFile) {
+      const formData = new FormData();
+      formData.append("image", imageFile);
+      const uploaded = await uploadProductImage(product.id, formData);
+      product = uploaded.product;
+    }
+
     setProducts((prev) =>
-      prev.map((item) => (item.id === res.product.id ? res.product : item))
+      prev.map((item) => (item.id === product.id ? product : item))
     );
     setEditing(null);
     setNotice("Product updated successfully");

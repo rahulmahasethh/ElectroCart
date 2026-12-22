@@ -43,7 +43,7 @@ export function validateRegister(body) {
     return "Passwords do not match";
   }
 
-  if (acceptedTerms !== true) {
+  if (acceptedTerms !== true && acceptedTerms !== "true") {
     return "You must agree to the Terms and Conditions to register";
   }
 

@@ -7,6 +7,7 @@ import Card from "../components/ui/Card";
 import { getProductById } from "../api/products";
 import { useCart } from "../hooks/useCart";
 import { useShop } from "../hooks/useShop";
+import { resolveProductImage } from "../utils/urls";
 
 const SAMPLE_REVIEWS = [
   {
@@ -121,7 +122,7 @@ export default function ProductDetails() {
         <div className="mt-4 grid gap-6 lg:grid-cols-2">
           <Card className="flex items-center justify-center bg-brand-50 p-8">
             <img
-              src={product.image}
+              src={resolveProductImage(product.image)}
               alt={product.name}
               className="h-72 w-full object-contain"
             />

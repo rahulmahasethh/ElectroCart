@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Button from "./Button";
+import { resolveProductImage } from "../../utils/urls";
 
 export default function ProductCard({ product, onAddToCart, added }) {
   return (
@@ -11,7 +12,7 @@ export default function ProductCard({ product, onAddToCart, added }) {
           </span>
         )}
         <img
-          src={product.image}
+          src={resolveProductImage(product.image)}
           alt={product.name}
           className="mx-auto h-40 w-full object-contain"
         />
