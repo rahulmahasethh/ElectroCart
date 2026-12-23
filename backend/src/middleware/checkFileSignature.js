@@ -8,6 +8,7 @@ const SIGNATURES = {
   ".jpg": (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
   ".png": (b) => b[0] === 0x89 && ascii(b, 1, 4) === "PNG",
   ".webp": (b) => ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 12) === "WEBP",
+  ".pdf": (b) => ascii(b, 0, 5) === "%PDF-",
 };
 
 export async function checkFileSignature(req, res, next) {

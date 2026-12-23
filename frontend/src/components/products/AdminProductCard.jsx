@@ -1,10 +1,18 @@
 import { useState } from "react";
 import Card from "../ui/Card";
 import Button from "../ui/Button";
+import ManualUploader from "./ManualUploader";
+import InterestedUsersList from "./InterestedUsersList";
 import { resolveProductImage } from "../../utils/urls";
 
-export default function AdminProductCard({ product, onEdit, onDelete }) {
+export default function AdminProductCard({
+  product,
+  onEdit,
+  onDelete,
+  onProductChange,
+}) {
   const [confirming, setConfirming] = useState(false);
+  const [showInterested, setShowInterested] = useState(false);
 
   return (
     <Card className="flex flex-col justify-between">
@@ -35,44 +43,60 @@ export default function AdminProductCard({ product, onEdit, onDelete }) {
         </div>
 
         <p className="mt-3 text-xs text-slate-500">{product.specs}</p>
+        <p className="mt-1.5 text-[11px] font-medium text-slate-500">
+          {product.saved_count || 0} saved in wishlists
+        </p>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-        {confirming ? (
-          <>
-            <Button
-              variant="danger"
-              className="min-h-9 px-3.5 text-xs"
-              onClick={() => onDelete(product)}
-            >
-              Yes, delete
-            </Button>
-            <Button
-              variant="outline"
-              className="min-h-9 px-3.5 text-xs"
-              onClick={() => setConfirming(false)}
-            >
-              Cancel
-            </Button>
-          </>
-        ) : (
-          <>
-            <Button
-              variant="outline"
-              className="min-h-9 px-3.5 text-xs"
-              onClick={() => onEdit(product)}
-            >
-              Edit
-            </Button>
-            <Button
-              variant="ghost"
-              className="min-h-9 px-3.5 text-xs text-red-600 hover:bg-red-50"
-              onClick={() => setConfirming(true)}
-            >
-              Delete
-            </Button>
-          </>
-        )}
+      <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4">
+        <ManualUploader product={product} onChange={onProductChange} />
+
+        <div className="flex flex-wrap gap-2">
+          {confirming ? (
+            <>
+              <Button
+                variant="danger"
+                className="min-h-9 px-3.5 text-xs"
+                onClick={() => onDelete(product)}
+              >
+                Yes, delete
+              </Button>
+              <Button
+                variant="outline"
+                className="min-h-9 px-3.5 text-xs"
+                onClick={() => setConfirming(false)}
+              >
+                Cancel
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="outline"
+                className="min-h-9 px-3.5 text-xs"
+                onClick={() => onEdit(product)}
+              >
+                Edit
+              </Button>
+              <Button
+                variant="ghost"
+                className="min-h-9 px-3.5 text-xs"
+                onClick={() => setShowInterested((prev) => !prev)}
+              >
+                {showInterested ? "Hide Users" : "Saved Users"}
+              </Button>
+              <Button
+                variant="ghost"
+                className="min-h-9 px-3.5 text-xs text-red-600 hover:bg-red-50"
+                onClick={() => setConfirming(true)}
+              >
+                Delete
+              </Button>
+            </>
+          )}
+        </div>
+
+        {showInterested && <InterestedUsersList productId={product.id} />}
       </div>
     </Card>
   );

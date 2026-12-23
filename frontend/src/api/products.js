@@ -31,3 +31,32 @@ export function deleteProduct(id) {
 export function uploadProductImage(id, formData) {
   return api(`/products/${id}/image`, { method: "POST", body: formData });
 }
+
+export function uploadProductManual(id, formData) {
+  return api(`/products/${id}/manual`, { method: "PUT", body: formData });
+}
+
+export function removeProductManual(id) {
+  return api(`/products/${id}/manual`, { method: "DELETE" });
+}
+
+export function manualUrl(id) {
+  const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+  return `${apiUrl}/products/${id}/manual`;
+}
+
+export function getInterestedUsers(id) {
+  return api(`/products/${id}/interested`);
+}
+
+export function saveProductWishlist(id) {
+  return api(`/products/${id}/wishlist`, { method: "POST" });
+}
+
+export function removeProductWishlist(id) {
+  return api(`/products/${id}/wishlist`, { method: "DELETE" });
+}
+
+export function getMySavedProducts() {
+  return api("/products/wishlist/mine");
+}

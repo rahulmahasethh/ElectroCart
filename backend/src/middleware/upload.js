@@ -11,6 +11,10 @@ const IMAGE_TYPES = {
   "image/webp": ".webp",
 };
 
+const PDF_TYPES = {
+  "application/pdf": ".pdf",
+};
+
 function createUploader({ folder, types, maxSize, field }) {
   const directory = path.join(UPLOAD_ROOT, folder);
   fs.mkdirSync(directory, { recursive: true });
@@ -48,4 +52,11 @@ export const uploadProductImage = createUploader({
   types: IMAGE_TYPES,
   maxSize: 5 * 1024 * 1024,
   field: "image",
+});
+
+export const uploadPdf = createUploader({
+  folder: "documents",
+  types: PDF_TYPES,
+  maxSize: 5 * 1024 * 1024,
+  field: "file",
 });

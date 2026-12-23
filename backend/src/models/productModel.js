@@ -197,6 +197,8 @@ function formatProduct(row) {
     specs: row.specs,
     badge: row.badge || "",
     image: row.image,
+    has_manual: Boolean(row.manual_path),
+    saved_count: row.saved_count !== undefined ? Number(row.saved_count) : 0,
     created_at: row.created_at,
     updated_at: row.updated_at,
   };
@@ -216,14 +218,29 @@ export async function createProductsTable() {
       specs TEXT NOT NULL,
       badge VARCHAR(50) NOT NULL DEFAULT '',
       image VARCHAR(255) NOT NULL DEFAULT '/images/laptop.jpg',
+      manual_path TEXT,
       created_at TIMESTAMP NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMP NOT NULL DEFAULT NOW()
     )
   `);
 
+  await pool.query(
+    "ALTER TABLE products ADD COLUMN IF NOT EXISTS manual_path TEXT"
+  );
+
   await pool.query(`
     CREATE UNIQUE INDEX IF NOT EXISTS products_name_brand_unique
     ON products (LOWER(name), LOWER(brand))
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS wishlists (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      UNIQUE (user_id, product_id)
+    )
   `);
 }
 
@@ -284,15 +301,32 @@ export async function findAll({ category, search } = {}) {
 
   const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
   const result = await pool.query(
-    `SELECT * FROM products ${where} ORDER BY id ASC`,
+    `SELECT p.*, COUNT(w.id)::int AS saved_count
+     FROM products p
+     LEFT JOIN wishlists w ON w.product_id = p.id
+     ${where.replace(/\b(category|name|brand|specs)\b/g, "p.$1")}
+     GROUP BY p.id
+     ORDER BY p.id ASC`,
     values
   );
   return result.rows.map(formatProduct);
 }
 
 export async function findById(id) {
-  const result = await pool.query("SELECT * FROM products WHERE id = $1", [id]);
+  const result = await pool.query(
+    `SELECT p.*, COUNT(w.id)::int AS saved_count
+     FROM products p
+     LEFT JOIN wishlists w ON w.product_id = p.id
+     WHERE p.id = $1
+     GROUP BY p.id`,
+    [id]
+  );
   return formatProduct(result.rows[0]);
+}
+
+export async function findRawById(id) {
+  const result = await pool.query("SELECT * FROM products WHERE id = $1", [id]);
+  return result.rows[0];
 }
 
 export async function create({
@@ -341,5 +375,66 @@ export async function remove(id) {
     "DELETE FROM products WHERE id = $1 RETURNING *",
     [id]
   );
+  return result.rows[0] || null;
+}
+
+export async function setManual(id, manualPath) {
+  const result = await pool.query(
+    `UPDATE products
+     SET manual_path = $1, updated_at = NOW()
+     WHERE id = $2
+     RETURNING *`,
+    [manualPath, id]
+  );
   return formatProduct(result.rows[0]);
+}
+
+export async function saveToWishlist(userId, productId) {
+  const result = await pool.query(
+    `INSERT INTO wishlists (user_id, product_id)
+     VALUES ($1, $2)
+     RETURNING *`,
+    [userId, productId]
+  );
+  return result.rows[0];
+}
+
+export async function removeFromWishlist(userId, productId) {
+  const result = await pool.query(
+    "DELETE FROM wishlists WHERE user_id = $1 AND product_id = $2 RETURNING *",
+    [userId, productId]
+  );
+  return result.rows[0];
+}
+
+export async function isWishlisted(userId, productId) {
+  const result = await pool.query(
+    "SELECT 1 FROM wishlists WHERE user_id = $1 AND product_id = $2",
+    [userId, productId]
+  );
+  return result.rowCount > 0;
+}
+
+export async function findSavedProducts(userId) {
+  const result = await pool.query(
+    `SELECT p.*, (SELECT COUNT(*)::int FROM wishlists w2 WHERE w2.product_id = p.id) AS saved_count
+     FROM wishlists w
+     JOIN products p ON p.id = w.product_id
+     WHERE w.user_id = $1
+     ORDER BY w.created_at DESC`,
+    [userId]
+  );
+  return result.rows.map(formatProduct);
+}
+
+export async function listSavedUsers(productId) {
+  const result = await pool.query(
+    `SELECT u.id, u.name, u.email, u.avatar_path, w.created_at AS saved_at
+     FROM wishlists w
+     JOIN users u ON u.id = w.user_id
+     WHERE w.product_id = $1
+     ORDER BY w.created_at DESC`,
+    [productId]
+  );
+  return result.rows;
 }

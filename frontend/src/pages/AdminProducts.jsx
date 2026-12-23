@@ -88,6 +88,14 @@ export default function AdminProducts() {
     setNotice("Product updated successfully");
   }
 
+  function replaceProduct(updated) {
+    setProducts((prev) =>
+      prev.map((item) =>
+        item.id === updated.id ? { ...item, ...updated } : item
+      )
+    );
+  }
+
   async function handleDelete(product) {
     setNotice("");
     try {
@@ -182,6 +190,7 @@ export default function AdminProducts() {
                   product={product}
                   onEdit={openForm}
                   onDelete={handleDelete}
+                  onProductChange={replaceProduct}
                 />
               ))}
             </div>

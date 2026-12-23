@@ -7,18 +7,27 @@ import {
   updateProduct,
   deleteProduct,
   uploadProductImageHandler,
+  uploadProductManualHandler,
+  deleteProductManualHandler,
+  downloadProductManualHandler,
+  saveProductToWishlist,
+  removeProductFromWishlist,
+  getMySavedProducts,
+  getInterestedUsers,
 } from "../controllers/productController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { authorize } from "../middleware/roleMiddleware.js";
 import { validateRequest } from "../middleware/validateRequest.js";
-import { uploadProductImage } from "../middleware/upload.js";
+import { uploadPdf, uploadProductImage } from "../middleware/upload.js";
 import { checkFileSignature } from "../middleware/checkFileSignature.js";
 import { validateProduct } from "../utils/validator.js";
 
 const router = Router();
 
 router.get("/featured", getFeaturedProducts);
+router.get("/wishlist/mine", protect, getMySavedProducts);
 router.get("/", getProducts);
+router.get("/:id/manual", downloadProductManualHandler);
 router.get("/:id", getProductById);
 
 router.post(
@@ -42,6 +51,28 @@ router.post(
   uploadProductImage,
   checkFileSignature,
   uploadProductImageHandler
+);
+router.put(
+  "/:id/manual",
+  protect,
+  authorize("admin"),
+  uploadPdf,
+  checkFileSignature,
+  uploadProductManualHandler
+);
+router.delete(
+  "/:id/manual",
+  protect,
+  authorize("admin"),
+  deleteProductManualHandler
+);
+router.post("/:id/wishlist", protect, saveProductToWishlist);
+router.delete("/:id/wishlist", protect, removeProductFromWishlist);
+router.get(
+  "/:id/interested",
+  protect,
+  authorize("admin"),
+  getInterestedUsers
 );
 router.delete("/:id", protect, authorize("admin"), deleteProduct);
 

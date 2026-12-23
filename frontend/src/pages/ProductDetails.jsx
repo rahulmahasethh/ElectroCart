@@ -4,7 +4,12 @@ import Container from "../components/layout/Container";
 import Alert from "../components/ui/Alert";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
-import { getProductById } from "../api/products";
+import {
+  getProductById,
+  manualUrl,
+  removeProductWishlist,
+  saveProductWishlist,
+} from "../api/products";
 import { useCart } from "../hooks/useCart";
 import { useShop } from "../hooks/useShop";
 import { resolveProductImage } from "../utils/urls";
@@ -180,10 +185,32 @@ export default function ProductDetails() {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => toggleWishlist(product.id)}
+                onClick={async () => {
+                  toggleWishlist(product.id);
+                  try {
+                    if (isSaved) {
+                      await removeProductWishlist(product.id);
+                    } else {
+                      await saveProductWishlist(product.id);
+                    }
+                  } catch {
+                    // Guest users or offline state still keep local wishlist
+                  }
+                }}
               >
                 {isSaved ? "Saved in Wishlist" : "Save to Wishlist"}
               </Button>
+              {product.has_manual && (
+                <Button
+                  as="a"
+                  href={manualUrl(product.id)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="outline"
+                >
+                  Open Spec PDF
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="ghost"
