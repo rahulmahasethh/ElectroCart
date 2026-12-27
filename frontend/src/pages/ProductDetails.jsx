@@ -12,6 +12,7 @@ import {
 } from "../api/products";
 import { useCart } from "../hooks/useCart";
 import { useShop } from "../hooks/useShop";
+import { useToast } from "../hooks/useToast";
 import { resolveProductImage } from "../utils/urls";
 
 const SAMPLE_REVIEWS = [
@@ -37,6 +38,7 @@ const SAMPLE_REVIEWS = [
 
 export default function ProductDetails() {
   const { id } = useParams();
+  const toast = useToast();
   const { addToCart } = useCart();
   const { wishlistIds, compareIds, toggleWishlist, toggleCompare } = useShop();
 
@@ -70,13 +72,25 @@ export default function ProductDetails() {
     if (!product) return;
     addToCart(product);
     setAdded(true);
+    toast(`Added "${product.name}" to cart`);
     setTimeout(() => setAdded(false), 1200);
   }
 
   function handleToggleCompare() {
     if (!product) return;
     const result = toggleCompare(product.id);
-    setNotice(result.ok ? "" : result.message);
+    if (result.ok) {
+      toast(
+        isCompared
+          ? `Removed "${product.name}" from compare`
+          : `Added "${product.name}" to compare`,
+        "info"
+      );
+      setNotice("");
+    } else {
+      setNotice(result.message);
+      toast(result.message, "error");
+    }
   }
 
   if (loading) {
