@@ -20,8 +20,15 @@ import profileRoutes from "./src/routes/profileRoutes.js";
 import productRoutes from "./src/routes/productRoutes.js";
 
 const app = express();
+app.disable("x-powered-by");
 const PORT = Number(process.env.PORT || 8000);
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
+
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  next();
+});
 
 app.use(
   cors({
