@@ -21,7 +21,6 @@ export default function Login() {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-  const [showForgotInfo, setShowForgotInfo] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   function handleChange(e) {
@@ -119,22 +118,13 @@ export default function Login() {
             Remember me
           </label>
 
-          <button
-            type="button"
-            onClick={() => setShowForgotInfo(!showForgotInfo)}
-            className="cursor-pointer font-semibold text-brand-700 hover:underline"
+          <Link
+            to="/forgot-password"
+            className="font-semibold text-brand-700 hover:underline"
           >
             Forgot password?
-          </button>
+          </Link>
         </div>
-
-        {showForgotInfo && (
-          <Alert type="info">
-            Need help recovering your password? Contact ElectroCart support at{" "}
-            <span className="font-semibold">support@electrocart.io</span> to
-            verify your account.
-          </Alert>
-        )}
 
         <Button type="submit" className="mt-1 w-full" disabled={submitting}>
           {submitting ? "Logging in..." : "Login"}
