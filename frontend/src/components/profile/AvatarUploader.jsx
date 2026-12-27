@@ -3,6 +3,7 @@ import Avatar from "../ui/Avatar";
 import Button from "../ui/Button";
 import Alert from "../ui/Alert";
 import { useAuth } from "../../hooks/useAuth";
+import { useToast } from "../../hooks/useToast";
 import { removeAvatar, uploadAvatar } from "../../api/profile";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -10,6 +11,7 @@ const MAX_SIZE = 2 * 1024 * 1024;
 
 export default function AvatarUploader() {
   const { user, isAdmin, updateUser } = useAuth();
+  const toast = useToast();
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [inputKey, setInputKey] = useState(0);
@@ -68,8 +70,10 @@ export default function AvatarUploader() {
       clearFile();
       setInputKey((k) => k + 1);
       setNotice("Profile picture updated successfully.");
+      toast("Profile picture updated successfully.");
     } catch (err) {
       setError(err.message);
+      toast(err.message, "error");
     } finally {
       setBusy(false);
     }
@@ -84,8 +88,10 @@ export default function AvatarUploader() {
       const data = await removeAvatar();
       updateUser(data.user);
       setNotice("Profile picture removed.");
+      toast("Profile picture removed.", "info");
     } catch (err) {
       setError(err.message);
+      toast(err.message, "error");
     } finally {
       setBusy(false);
     }
