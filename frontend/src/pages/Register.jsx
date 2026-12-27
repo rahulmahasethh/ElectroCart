@@ -6,6 +6,7 @@ import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
 import { useAuth } from "../hooks/useAuth";
+import { useToast } from "../hooks/useToast";
 import { validateRegister } from "../utils/validators";
 
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -13,6 +14,7 @@ const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 
 export default function Register() {
   const { register } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -98,6 +100,7 @@ export default function Register() {
       formData.append("avatar", avatarFile);
 
       await register(formData);
+      toast("Account created successfully! Please log in.");
       navigate("/login", { state: { registered: true } });
     } catch (error) {
       setServerError(error.message);
