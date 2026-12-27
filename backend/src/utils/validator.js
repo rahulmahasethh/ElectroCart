@@ -109,3 +109,25 @@ export function validateProduct(body) {
 
   return null;
 }
+
+export function validateForgot(body) {
+  const { email } = body ?? {};
+  if (typeof email !== "string" || !EMAIL_REGEX.test(email.trim())) {
+    return "Please enter a valid email address";
+  }
+  return null;
+}
+
+export function validateReset(body) {
+  const { token, password } = body ?? {};
+  if (typeof token !== "string" || token.trim().length < 10) {
+    return "Reset link is invalid or incomplete";
+  }
+  if (typeof password !== "string" || password.length < 8) {
+    return "Password must be at least 8 characters";
+  }
+  if (password.length > 72) {
+    return "Password must be at most 72 characters";
+  }
+  return null;
+}
