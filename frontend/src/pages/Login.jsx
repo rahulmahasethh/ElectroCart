@@ -6,10 +6,12 @@ import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
 import { useAuth } from "../hooks/useAuth";
+import { useToast } from "../hooks/useToast";
 import { validateLogin } from "../utils/validators";
 
 export default function Login() {
   const { login } = useAuth();
+  const toast = useToast();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -48,6 +50,7 @@ export default function Login() {
         rememberMe: form.rememberMe,
       });
       setSuccessMessage(data?.message || "Logged in successfully");
+      toast(`Welcome back, ${data?.user?.name?.split(" ")[0] || "user"}!`);
       const destination = location.state?.from?.pathname || "/dashboard";
       navigate(destination, { replace: true });
     } catch (error) {
