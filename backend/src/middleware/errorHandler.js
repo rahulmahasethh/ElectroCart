@@ -11,6 +11,14 @@ export function errorHandler(err, req, res, next) {
     return res.status(400).json({ message: "Unexpected file field" });
   }
 
+  if (err.code === "LIMIT_FILE_COUNT") {
+    return res.status(400).json({ message: "Only one file can be uploaded at a time" });
+  }
+
+  if (err.name === "JsonWebTokenError" || err.name === "TokenExpiredError") {
+    return res.status(401).json({ message: "Invalid or expired session token" });
+  }
+
   if (err.code === "23505") {
     const isProduct =
       err.table === "products" || err.constraint?.includes("product");
