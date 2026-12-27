@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Button from "../ui/Button";
 import Alert from "../ui/Alert";
+import { useToast } from "../../hooks/useToast";
 import {
   manualUrl,
   removeProductManual,
@@ -10,6 +11,7 @@ import {
 const MAX_SIZE = 5 * 1024 * 1024;
 
 export default function ManualUploader({ product, onChange }) {
+  const toast = useToast();
   const [file, setFile] = useState(null);
   const [inputKey, setInputKey] = useState(0);
   const [error, setError] = useState("");
@@ -48,8 +50,10 @@ export default function ManualUploader({ product, onChange }) {
       onChange(data.product);
       setFile(null);
       setInputKey((k) => k + 1);
+      toast("Spec sheet PDF uploaded");
     } catch (err) {
       setError(err.message);
+      toast(err.message, "error");
     } finally {
       setBusy(false);
     }
@@ -62,8 +66,10 @@ export default function ManualUploader({ product, onChange }) {
     try {
       const data = await removeProductManual(product.id);
       onChange(data.product);
+      toast("Spec sheet PDF removed", "info");
     } catch (err) {
       setError(err.message);
+      toast(err.message, "error");
     } finally {
       setBusy(false);
     }
