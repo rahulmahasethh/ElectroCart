@@ -7,6 +7,7 @@ import ProductForm from "../components/products/ProductForm";
 import AdminProductCard from "../components/products/AdminProductCard";
 import AdminUsersTable from "../components/dashboard/AdminUsersTable";
 import { useDebounce } from "../hooks/useDebounce";
+import { useToast } from "../hooks/useToast";
 import { PRODUCT_CATEGORIES } from "../utils/validators";
 import {
   createProduct,
@@ -19,6 +20,7 @@ import {
 const CATEGORIES = ["All", ...PRODUCT_CATEGORIES];
 
 export default function AdminProducts() {
+  const toast = useToast();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -68,6 +70,7 @@ export default function AdminProducts() {
     setProducts((prev) => [...prev, product]);
     setEditing(null);
     setNotice("Product added to PostgreSQL catalog");
+    toast("Product added to catalog");
   }
 
   async function handleUpdate(data, imageFile) {
@@ -86,6 +89,7 @@ export default function AdminProducts() {
     );
     setEditing(null);
     setNotice("Product updated successfully");
+    toast("Product updated successfully");
   }
 
   function replaceProduct(updated) {
@@ -102,8 +106,10 @@ export default function AdminProducts() {
       await deleteProduct(product.id);
       setProducts((prev) => prev.filter((item) => item.id !== product.id));
       setNotice(`Deleted "${product.name}"`);
+      toast(`Deleted "${product.name}"`, "info");
     } catch (err) {
       setError(err.message);
+      toast(err.message, "error");
     }
   }
 
