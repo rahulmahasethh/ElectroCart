@@ -39,9 +39,6 @@ Full-stack electronics e-commerce web application built with **React, Vite, Tail
 - `ADMIN_EMAIL`, `ADMIN_PASSWORD`
 - `MAIL_MODE` (`console` | `ethereal` | `smtp`), `MAIL_FROM`, `RESET_TOKEN_MINUTES`, `RESET_RATE_LIMIT`
 
-## API Testing (Postman)
-Import [postman/ElectroCart.postman_collection.json](postman/ElectroCart.postman_collection.json) into Postman to test all Health, Auth, Profile/Avatar, Product CRUD, Image/PDF Upload, and Wishlist endpoints.
-
 ## Utility Scripts
 ```bash
 node backend/src/scripts/showUsers.js
