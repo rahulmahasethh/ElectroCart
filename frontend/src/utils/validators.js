@@ -99,3 +99,28 @@ export function validateProduct({ name, category, brand, price, stock, specs }) 
 
   return errors;
 }
+
+export function validateForgot({ email }) {
+  const errors = {};
+  if (!email.trim()) {
+    errors.email = "Email is required";
+  } else if (!EMAIL_REGEX.test(email.trim())) {
+    errors.email = "Enter a valid email address";
+  }
+  return errors;
+}
+
+export function validateReset({ password, confirmPassword }) {
+  const errors = {};
+  if (password.length < 8) {
+    errors.password = "Password must be at least 8 characters";
+  } else if (password.length > 72) {
+    errors.password = "Password must be at most 72 characters";
+  }
+  if (!confirmPassword) {
+    errors.confirmPassword = "Please confirm your new password";
+  } else if (confirmPassword !== password) {
+    errors.confirmPassword = "Passwords do not match";
+  }
+  return errors;
+}

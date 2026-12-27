@@ -19,3 +19,14 @@ export function getCurrentUser() {
 export function getAllUsers() {
   return api("/auth/users");
 }
+
+export function forgotPassword(email) {
+  return api("/auth/forgot-password", { method: "POST", body: { email } });
+}
+
+export function resetPassword(token, password) {
+  return api("/auth/reset-password", {
+    method: "POST",
+    body: { token, password },
+  });
+}
