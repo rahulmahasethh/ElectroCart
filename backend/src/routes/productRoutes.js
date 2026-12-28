@@ -15,6 +15,11 @@ import {
   getMySavedProducts,
   getInterestedUsers,
 } from "../controllers/productController.js";
+import {
+  listProductReviews,
+  saveProductReview,
+  deleteProductReview,
+} from "../controllers/reviewController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { authorize } from "../middleware/roleMiddleware.js";
 import { validateRequest } from "../middleware/validateRequest.js";
@@ -28,6 +33,9 @@ router.get("/featured", getFeaturedProducts);
 router.get("/wishlist/mine", protect, getMySavedProducts);
 router.get("/", getProducts);
 router.get("/:id/manual", downloadProductManualHandler);
+router.get("/:id/reviews", listProductReviews);
+router.post("/:id/reviews", protect, saveProductReview);
+router.delete("/:id/reviews/:reviewId", protect, deleteProductReview);
 router.get("/:id", getProductById);
 
 router.post(
