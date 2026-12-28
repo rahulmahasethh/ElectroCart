@@ -3,6 +3,8 @@ import Container from "../components/layout/Container";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import AvatarUploader from "../components/profile/AvatarUploader";
+import EditProfileCard from "../components/profile/EditProfileCard";
+import ChangePasswordCard from "../components/profile/ChangePasswordCard";
 import { useAuth } from "../hooks/useAuth";
 
 export default function Profile() {
@@ -69,6 +71,9 @@ export default function Profile() {
               </dd>
             </dl>
           </Card>
+
+          <EditProfileCard />
+          <ChangePasswordCard />
         </div>
       </Container>
     </section>
