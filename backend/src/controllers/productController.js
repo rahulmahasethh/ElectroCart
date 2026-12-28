@@ -41,8 +41,8 @@ export async function getFeaturedProducts(req, res) {
 }
 
 export async function getProducts(req, res) {
-  const { category, search } = req.query;
-  const products = await Product.findAll({ category, search });
+  const { category, search, sort } = req.query;
+  const products = await Product.findAll({ category, search, sort });
   res.json({ products });
 }
 
