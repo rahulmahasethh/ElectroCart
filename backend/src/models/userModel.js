@@ -85,3 +85,26 @@ export async function updateRole(id, role) {
   );
   return result.rows[0];
 }
+
+export async function updateName(id, name) {
+  const result = await pool.query(
+    `UPDATE users SET name = $1 WHERE id = $2 RETURNING ${PUBLIC_COLUMNS}`,
+    [name, id]
+  );
+  return result.rows[0];
+}
+
+export async function findPasswordHashById(id) {
+  const result = await pool.query(
+    "SELECT password_hash FROM users WHERE id = $1",
+    [id]
+  );
+  return result.rows[0]?.password_hash || null;
+}
+
+export async function updatePassword(id, passwordHash) {
+  await pool.query("UPDATE users SET password_hash = $1 WHERE id = $2", [
+    passwordHash,
+    id,
+  ]);
+}
