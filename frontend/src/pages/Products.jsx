@@ -22,6 +22,7 @@ export default function Products() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  const [sort, setSort] = useState("");
   const [recentlyAddedId, setRecentlyAddedId] = useState(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -30,7 +31,7 @@ export default function Products() {
 
   useEffect(() => {
     let ignore = false;
-    getProducts({ search: debouncedSearch, category })
+    getProducts({ search: debouncedSearch, category, sort })
       .then((data) => {
         if (ignore) return;
         setProducts(data.products || []);
@@ -46,7 +47,7 @@ export default function Products() {
     return () => {
       ignore = true;
     };
-  }, [debouncedSearch, category]);
+  }, [debouncedSearch, category, sort]);
 
   function handleAddToCart(product) {
     addToCart(product);
@@ -101,6 +102,19 @@ export default function Products() {
             placeholder="Search by device name, brand, or specs..."
             className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-navy-900 placeholder:text-slate-400 focus:border-brand-600 focus:bg-white focus:outline-none"
           />
+
+          <select
+            aria-label="Sort products"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-navy-900 focus:border-brand-600 focus:bg-white focus:outline-none"
+          >
+            <option value="">Sort: Default</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="rating_desc">Top Rated</option>
+            <option value="newest">Newest</option>
+          </select>
 
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((tab) => (

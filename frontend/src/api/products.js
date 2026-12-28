@@ -4,10 +4,11 @@ export function getFeaturedProducts() {
   return api("/products/featured");
 }
 
-export function getProducts({ search = "", category = "All" } = {}) {
+export function getProducts({ search = "", category = "All", sort = "" } = {}) {
   const params = new URLSearchParams();
   if (search.trim()) params.set("search", search.trim());
   if (category && category !== "All") params.set("category", category);
+  if (sort) params.set("sort", sort);
   const query = params.toString();
   return api(`/products${query ? `?${query}` : ""}`);
 }

@@ -4,6 +4,7 @@ import Container from "../components/layout/Container";
 import Alert from "../components/ui/Alert";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
+import ReviewsSection from "../components/products/ReviewsSection";
 import {
   getProductById,
   manualUrl,
@@ -14,27 +15,6 @@ import { useCart } from "../hooks/useCart";
 import { useShop } from "../hooks/useShop";
 import { useToast } from "../hooks/useToast";
 import { resolveProductImage } from "../utils/urls";
-
-const SAMPLE_REVIEWS = [
-  {
-    id: 1,
-    author: "Elena Rostova",
-    role: "Software Architect",
-    rating: 5,
-    comment:
-      "Consistent performance under heavy workloads, bright display, and authentic hardware packaging.",
-    date: "3 days ago",
-  },
-  {
-    id: 2,
-    author: "Marcus Vance",
-    role: "Studio Designer",
-    rating: 5,
-    comment:
-      "Color accuracy and build quality are spot on right out of the box. Delivery arrived ahead of schedule.",
-    date: "1 week ago",
-  },
-];
 
 export default function ProductDetails() {
   const { id } = useParams();
@@ -236,33 +216,7 @@ export default function ProductDetails() {
           </Card>
         </div>
 
-        <Card className="mt-8">
-          <h2 className="text-xl font-bold text-navy-900">
-            Verified Customer Reviews
-          </h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {SAMPLE_REVIEWS.map((review) => (
-              <div
-                key={review.id}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-4"
-              >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-navy-900">
-                    {review.author} &bull;{" "}
-                    <span className="font-normal text-slate-500">
-                      {review.role}
-                    </span>
-                  </span>
-                  <span className="font-semibold text-amber-600">
-                    {review.rating}.0 &#9733;
-                  </span>
-                </div>
-                <p className="mt-2 text-sm text-slate-700">{review.comment}</p>
-                <p className="mt-2 text-[11px] text-slate-400">{review.date}</p>
-              </div>
-            ))}
-          </div>
-        </Card>
+        <ReviewsSection productId={product.id} />
       </Container>
     </section>
   );
