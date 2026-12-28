@@ -278,7 +278,15 @@ export async function seedProducts() {
   );
 }
 
-export async function findAll({ category, search } = {}) {
+const SORT_MAP = {
+  price_asc: "p.price ASC",
+  price_desc: "p.price DESC",
+  rating_desc: "p.rating DESC, p.reviews_count DESC",
+  newest: "p.created_at DESC, p.id DESC",
+  default: "p.id ASC",
+};
+
+export async function findAll({ category, search, sort } = {}) {
   const conditions = [];
   const values = [];
 
@@ -299,6 +307,7 @@ export async function findAll({ category, search } = {}) {
     );
   }
 
+  const orderBy = SORT_MAP[sort] || SORT_MAP.default;
   const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
   const result = await pool.query(
     `SELECT p.*, COUNT(w.id)::int AS saved_count
@@ -306,7 +315,7 @@ export async function findAll({ category, search } = {}) {
      LEFT JOIN wishlists w ON w.product_id = p.id
      ${where.replace(/\b(category|name|brand|specs)\b/g, "p.$1")}
      GROUP BY p.id
-     ORDER BY p.id ASC`,
+     ORDER BY ${orderBy}`,
     values
   );
   return result.rows.map(formatProduct);
