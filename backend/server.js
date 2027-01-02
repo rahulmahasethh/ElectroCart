@@ -58,7 +58,10 @@ async function startServer() {
       console.log(`ElectroCart server listening on http://localhost:${PORT}`);
     });
   } catch (error) {
-    console.error("Failed to start ElectroCart server:", error.message);
+    console.error(
+      "Failed to start ElectroCart server:",
+      error.message || error.code || error
+    );
     process.exit(1);
   }
 }
