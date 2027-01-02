@@ -14,7 +14,7 @@ const fallbackProducts = [
     reviewsCount: 642,
     specs: "16-Core CPU • 64GB RAM • 2TB NVMe SSD",
     badge: "Best Seller",
-    image: "/images/laptop.svg",
+    image: "/images/laptop.jpg",
   },
   {
     id: 2,
@@ -25,7 +25,7 @@ const fallbackProducts = [
     reviewsCount: 418,
     specs: '6.7" OLED 120Hz • 256GB • 5G Titanium',
     badge: "Top Rated",
-    image: "/images/smartphone.svg",
+    image: "/images/smartphone.jpg",
   },
   {
     id: 3,
@@ -36,7 +36,7 @@ const fallbackProducts = [
     reviewsCount: 510,
     specs: "40h Battery • Lossless USB-C • Adaptive ANC",
     badge: "Audiophile Pick",
-    image: "/images/headphones.svg",
+    image: "/images/headphones.jpg",
   },
   {
     id: 4,
@@ -47,7 +47,7 @@ const fallbackProducts = [
     reviewsCount: 189,
     specs: "12-in-1 Hub • Dual 4K@120Hz • 100W PD",
     badge: "Essential",
-    image: "/images/dock.svg",
+    image: "/images/dock.jpg",
   },
   {
     id: 5,
@@ -58,7 +58,7 @@ const fallbackProducts = [
     reviewsCount: 312,
     specs: "AMOLED Display • GPS • 72h Battery Life",
     badge: "New Arrival",
-    image: "/images/smartwatch.svg",
+    image: "/images/smartwatch.jpg",
   },
 ];
 

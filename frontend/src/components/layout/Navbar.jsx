@@ -8,9 +8,11 @@ import { useCart } from "../../hooks/useCart";
 
 const navLinks = [
   { label: "Home", to: "/" },
-  { label: "Products", href: "/#products" },
-  { label: "Categories", href: "/#categories" },
-  { label: "About", href: "/#about" },
+  { label: "Products", to: "/products" },
+  { label: "Compare", to: "/compare" },
+  { label: "Wishlist", to: "/wishlist" },
+  { label: "Orders", to: "/orders" },
+  { label: "Live Chat", to: "/support" },
 ];
 
 export default function Navbar() {
@@ -29,6 +31,11 @@ export default function Navbar() {
     navigate("/");
   }
 
+  const visibleLinks =
+    user?.role === "admin"
+      ? [...navLinks, { label: "Manage", to: "/admin/products" }]
+      : navLinks;
+
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
       <Container className="flex h-16 items-center justify-between gap-4">
@@ -36,54 +43,58 @@ export default function Navbar() {
           <BrandLogo />
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex">
-          {navLinks.map((link) =>
-            link.to ? (
-              <Link
-                key={link.label}
-                to={link.to}
-                className="text-sm font-semibold text-slate-700 transition-colors hover:text-brand-600"
-              >
-                {link.label}
-              </Link>
-            ) : (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-sm font-semibold text-slate-700 transition-colors hover:text-brand-600"
-              >
-                {link.label}
-              </a>
-            )
-          )}
+        <nav className="hidden items-center gap-5 lg:flex">
+          {visibleLinks.map((link) => (
+            <Link
+              key={link.label}
+              to={link.to}
+              className="whitespace-nowrap text-sm font-semibold text-slate-700 transition-colors hover:text-brand-600"
+            >
+              {link.label}
+            </Link>
+          ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
           {user ? (
             <>
-              <span className="text-sm font-medium text-slate-600">
-                Hi, {user.name}
+              <span className="max-w-36 truncate whitespace-nowrap text-sm font-medium text-slate-600">
+                Hi, {user.name.split(" ")[0]}
               </span>
-              <Button as={Link} to="/dashboard" variant="ghost">
+              <Button
+                as={Link}
+                to="/dashboard"
+                variant="ghost"
+                className="whitespace-nowrap px-3.5"
+              >
                 Dashboard
               </Button>
-              <Button variant="outline" onClick={handleLogout}>
+              <Button
+                variant="outline"
+                onClick={handleLogout}
+                className="whitespace-nowrap px-4"
+              >
                 Log out
               </Button>
             </>
           ) : (
             <>
-              <Button as={Link} to="/login" variant="ghost">
+              <Button
+                as={Link}
+                to="/login"
+                variant="ghost"
+                className="whitespace-nowrap"
+              >
                 Login
               </Button>
-              <Button as={Link} to="/register">
+              <Button as={Link} to="/register" className="whitespace-nowrap">
                 Register
               </Button>
             </>
           )}
 
-          <a
-            href="/#products"
+          <Link
+            to="/cart"
             aria-label={`Shopping cart with ${totalCount} items`}
             className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-navy-900 transition-colors hover:border-brand-300 hover:bg-brand-50"
           >
@@ -104,12 +115,12 @@ export default function Navbar() {
             <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-[11px] font-bold text-white">
               {totalCount}
             </span>
-          </a>
+          </Link>
         </div>
 
-        <div className="flex items-center gap-2 md:hidden">
-          <a
-            href="/#products"
+        <div className="flex items-center gap-2 lg:hidden">
+          <Link
+            to="/cart"
             aria-label={`Shopping cart with ${totalCount} items`}
             className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-navy-900"
           >
@@ -130,7 +141,7 @@ export default function Navbar() {
             <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-[11px] font-bold text-white">
               {totalCount}
             </span>
-          </a>
+          </Link>
 
           <button
             type="button"
@@ -145,29 +156,18 @@ export default function Navbar() {
       </Container>
 
       {open && (
-        <div className="border-t border-slate-200 bg-white md:hidden">
+        <div className="border-t border-slate-200 bg-white lg:hidden">
           <Container className="flex flex-col gap-1 py-4">
-            {navLinks.map((link) =>
-              link.to ? (
-                <Link
-                  key={link.label}
-                  to={link.to}
-                  onClick={closeMenu}
-                  className="rounded-xl px-3 py-2.5 text-base font-medium text-slate-700 hover:bg-brand-50"
-                >
-                  {link.label}
-                </Link>
-              ) : (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={closeMenu}
-                  className="rounded-xl px-3 py-2.5 text-base font-medium text-slate-700 hover:bg-brand-50"
-                >
-                  {link.label}
-                </a>
-              )
-            )}
+            {visibleLinks.map((link) => (
+              <Link
+                key={link.label}
+                to={link.to}
+                onClick={closeMenu}
+                className="rounded-xl px-3 py-2.5 text-base font-medium text-slate-700 hover:bg-brand-50"
+              >
+                {link.label}
+              </Link>
+            ))}
 
             <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3">
               {user ? (

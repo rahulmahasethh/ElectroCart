@@ -4,8 +4,10 @@ import {
   login,
   logout,
   getProfile,
+  getAllUsers,
 } from "../controllers/authController.js";
 import { protect } from "../middleware/authMiddleware.js";
+import { authorize } from "../middleware/roleMiddleware.js";
 import { validateRequest } from "../middleware/validateRequest.js";
 import { validateLogin, validateRegister } from "../utils/validator.js";
 
@@ -16,5 +18,6 @@ router.post("/login", validateRequest(validateLogin), login);
 router.post("/logout", logout);
 router.get("/profile", protect, getProfile);
 router.get("/me", protect, getProfile);
+router.get("/users", protect, authorize("admin"), getAllUsers);
 
 export default router;

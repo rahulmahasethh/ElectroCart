@@ -1,3 +1,4 @@
+import bcrypt from "bcryptjs";
 import pool from "../config/db.js";
 
 const PUBLIC_COLUMNS = "id, name, email, role, accepted_terms, created_at";
@@ -17,6 +18,20 @@ export async function createUsersTable() {
   `);
 }
 
+export async function seedAdminUser() {
+  const adminEmail = "admin@electrocart.io";
+  const existing = await findByEmail(adminEmail);
+  if (!existing) {
+    const passwordHash = await bcrypt.hash("Admin@1234", 10);
+    await pool.query(
+      `INSERT INTO users (name, email, password_hash, role, accepted_terms)
+       VALUES ($1, $2, $3, 'admin', TRUE)`,
+      ["ElectroCart Admin", adminEmail, passwordHash]
+    );
+    console.log("Seeded default admin account: admin@electrocart.io");
+  }
+}
+
 export async function findByEmail(email) {
   const result = await pool.query("SELECT * FROM users WHERE email = $1", [
     email,
@@ -30,6 +45,13 @@ export async function findById(id) {
     [id]
   );
   return result.rows[0];
+}
+
+export async function findAllUsers() {
+  const result = await pool.query(
+    `SELECT ${PUBLIC_COLUMNS} FROM users ORDER BY id ASC`
+  );
+  return result.rows;
 }
 
 export async function createUser(name, email, passwordHash, acceptedTerms = true) {

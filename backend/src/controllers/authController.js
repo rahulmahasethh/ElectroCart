@@ -6,7 +6,12 @@ import {
   getCookieOptions,
   clearCookieOptions,
 } from "../utils/token.js";
-import { createUser, findByEmail, findById } from "../models/userModel.js";
+import {
+  createUser,
+  findAllUsers,
+  findByEmail,
+  findById,
+} from "../models/userModel.js";
 
 export async function register(req, res) {
   const name = req.body.name.trim();
@@ -62,6 +67,11 @@ export async function getProfile(req, res) {
   }
 
   res.json({ user });
+}
+
+export async function getAllUsers(req, res) {
+  const users = await findAllUsers();
+  res.json({ users });
 }
 
 export function logout(req, res) {
